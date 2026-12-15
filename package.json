@@ -1,0 +1,12 @@
+{
+  "name": "tdrov-corporation-v11",
+  "version": "1.5.0",
+  "private": true,
+  "description": "Global marketplace discovery, comparison and transparent landed-cost planning",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
