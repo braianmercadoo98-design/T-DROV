@@ -1,68 +1,56 @@
-T DROV CORPORATION — V21.1 AURORA GLASS REMASTER
+T DROV CORPORATION — V25.0 TRANSPARENT SPONSORED COMMERCE
+Version: 3.5.0
 
-This update is a visual remaster of V21.0. It keeps the native shopping assistant, global Google Shopping search, accounts, favorites, search history, price alerts, regional preferences, comparison tools and existing database structure.
+INCLUYE
+- Conserva todas las funciones de la base V24.
+- NUEVO: al abrir el detalle de un producto puede aparecer una campaña comercial del anunciante configurado, claramente identificada como “PUBLICIDAD · CONTENIDO PATROCINADO”.
+- El contenido patrocinado usa una tarjeta visual diferenciada y un enlace propio; no suplanta el botón de la tienda ni bloquea la navegación.
+- El enlace a la tienda original sigue siendo independiente y directo. No se muestra un interstitial forzado ni se simula un clic publicitario.
+- Los clics de campañas patrocinadas se registran como salida separada para estadísticas.
+- Conserva el motor global Google Shopping, búsqueda multi-mercado, comparación integrada, cuentas, favoritos, historial, preferencias y asistente nativo de V23.
+- Espacios publicitarios visibles en inicio, resultados y pie de página.
+- Preparación para Google AdSense mediante ADSENSE_CLIENT_ID y ADSENSE_SLOT_TOP / RESULTS / FOOTER.
+- Si AdSense no está aprobado/configurado, se muestran espacios institucionales para anunciantes; NO generan ingresos por sí solos.
+- Registro de impresiones de espacios publicitarios y clics de salida a comercios, si Neon está conectado. Esto NO equivale a un programa de afiliados ni acredita comisiones.
+- Campaña directa opcional mediante SPONSORED_CAMPAIGN_JSON, administrada manualmente desde Render; solo usar con autorización y contrato del anunciante.
+- Páginas iniciales de planes, publicidad, privacidad, términos y contacto.
+- El plan Premium se presenta como próximamente; NO se procesa ningún pago ni se crean suscripciones reales en esta versión.
+- Nuevas tablas outbound_clicks y ad_impressions se crean automáticamente en Neon.
 
-WHAT CHANGED
-- Fixed the hero heading decoration that could appear as an unwanted white bar. The small eyebrow rule is removed and decorative layers cannot cover the headline.
-- Full visual redesign using deep petrol blue, graphite, luminous cyan, blue and violet accents.
-- New glass surfaces, layered lighting, refined borders, depth, shadows and hover states.
-- Remastered intro, navigation, hero, search surface, product cards, comparison workspace, categories, editorial sections, account and product dialogs, locale panel, assistant and footer.
-- Typography-built T DROV logo retained. No logo image added.
-- Responsive layouts and reduced-motion support retained.
+PARA PUBLICIDAD REAL
+1. Obtener aprobación de Google AdSense para el dominio definitivo.
+2. Configurar en Render ADSENSE_CLIENT_ID con el publisher ID ca-pub-...
+3. Configurar ADSENSE_SLOT_TOP, ADSENSE_SLOT_RESULTS y ADSENSE_SLOT_FOOTER con los IDs de bloques creados en AdSense.
+4. Publicar y comprobar que los bloques se muestran; cumplir políticas de consentimiento/cookies según países y proveedores.
+5. No hacer clic en los propios anuncios ni pedir a otras personas que lo hagan.
+6. Para una campaña directa, configurar SPONSORED_CAMPAIGN_JSON con título, marca, descripción y URL HTTPS después de acordar la campaña.
+
+PARA AFILIADOS
+- Esta versión mide clics de salida; no agrega IDs ni enlaces de afiliado de ninguna tienda. Para cobrar comisiones, solicitar admisión a cada programa, obtener enlaces oficiales y aplicar sus reglas de divulgación. El seguimiento de clics por sí solo NO genera comisiones.
+
+PARA PREMIUM
+- La página de planes es informativa. Para cobrar se necesita elegir y configurar un proveedor de pagos, cuenta comercial, titular habilitado, precios, impuestos, renovaciones, cancelación y webhooks. No se simula una integración de pagos.
 
 DEPLOY
-1. Extract this ZIP.
-2. Open the T-DROV GitHub repository on branch main.
-3. Choose Add file > Upload files.
-4. Upload the seven project files directly into the repository root, replacing the existing versions.
-5. Do not upload a local .env file. Do not delete or change DATABASE_URL or SERPAPI_API_KEY in Render.
-6. Commit the changes and wait for the Render deployment to finish.
-7. Open https://t-drov.onrender.com and force-refresh with Ctrl+F5.
+1. Extraer ZIP.
+2. Subir los archivos de la raíz al repositorio GitHub T-DROV, rama main, reemplazando los anteriores.
+3. No subir .env. Mantener DATABASE_URL y SERPAPI_API_KEY en Render.
+4. Los nuevos campos ADSENSE_* son opcionales hasta tener aprobación y bloques reales.
+5. Commit changes y esperar Render.
+6. Revisar https://t-drov.onrender.com/api/health (esperado 3.5.0) y /api/config.
 
-VERIFY
-- Open /api/health. Expected version: 3.3.0. Assistant engine: native-shopping-intelligence.
-- Test product search, comparison and the assistant.
-- Test sign-in, favorites, history, alerts and region/language preferences.
+IMPORTANTE ANTES DEL LANZAMIENTO PÚBLICO
+- Las páginas legales son BORRADORES y contienen contactos de ejemplo pendientes de activar. No publicar oficialmente hasta completar identidad legal, domicilio, correo real, política de cookies/consentimiento y revisión profesional conforme a los países objetivo.
+- Verificar V23/V24 en producción, copias de seguridad Neon, límites de proveedor y alertas.
+- Google Shopping y web research usan la cuota existente de SerpApi. Más mercados consumen más cuota.
+- Las alertas de precios siguen comprobándose en búsquedas posteriores; no hay monitor continuo, email ni push.
+- No se integra Amazon/eBay.
+- No se habilita checkout ni venta directa de productos. Las compras se completan en comercios externos.
+- Los pagos, cuentas comerciales, contratos y trámites sujetos a mayoría de edad deben gestionarse con un adulto responsable.
 
-NOTES
-- This is a visual and presentation update. It does not require a new paid AI API or new external service.
-- Web research still uses the existing SerpApi key and its existing plan quota.
-- Keep your existing Neon DATABASE_URL and SERPAPI_API_KEY configured in Render.
-- Never share API keys, database URLs or passwords in screenshots or chat.
-
-
-T DROV V23.0 — INTEGRATED COMPARISON & PRICE WATCH
-Version: 3.3.0
-
-NEW IN THIS RELEASE
-- Advanced live-result filters: market, source and minimum published rating.
-- Expanded sorting: most relevant, lowest price, highest price, best rated and A–Z.
-- Result filters operate on the offers already returned; they do not trigger extra provider searches.
-- Improved market scan control panel with responsive layout.
-- Integrated floating comparison dock stays visible with product results; no forced page jump. Quick verdict first, full technical comparison on demand.
-- Comparison workbench retains currency conversion, estimated landed-cost inputs, model/specification signals, seller and shipping data, and explicit missing-data warnings.
-- Global search now caches identical query/market combinations for 3 minutes to reduce repeated provider calls.
-- Global search has a per-IP temporary request limit to protect provider quota from accidental bursts.
-- Static responses add clickjacking, MIME-sniffing, referrer and permissions headers; HTML revalidates while assets use short caching.
-- Health endpoint reports version 3.3.0 and built-in assistant capabilities.
-- SEO metadata refined for indexability and social previews.
-
-IMPORTANT LIMITATIONS
-- Google Shopping searches still use the existing SERPAPI_API_KEY and its current quota/plan. Selecting more markets increases search usage.
-- Ratings, seller details, shipping, inventory and delivery dates are shown only when supplied by the provider. Missing data is not guessed.
-- Currency rates are indicative reference rates, not bank/card/customs quotes.
-- Price alerts are stored in the account; automatic monitoring/notifications are not yet active.
-- Amazon and eBay are not integrated in this release.
-
-DEPLOYMENT
-Upload the seven project files to the GitHub repository root and commit to main. Render should deploy automatically. Keep DATABASE_URL and SERPAPI_API_KEY configured in Render. Do not upload .env or overwrite private secrets.
-After deployment, check /api/health and confirm version 3.3.0. Test one query across two markets, then filter by market/source/rating, test each sorting mode, compare two or three offers, and verify account login/favorites/history.
-
-
-V23.0 — Integrated Comparison & Price Watch
-- The comparison workspace is a compact floating dock attached to the live results experience; selecting offers no longer scrolls the page to a separate comparison section.
-- Quick comparison cards show selected listings and a cautious first-pair identity assessment; the full specification matrix is collapsed until requested.
-- Remove offers directly from the comparison dock; up to three offers remain supported.
-- Search requests use a client-side timeout and keep the server's three-minute search cache. Global Google Shopping market requests and the optional Mercado Libre request execute concurrently.
-- Saved price targets are checked when a signed-in user performs another search and the exact same listing ID and currency reappear. This is not continuous background monitoring and does not send email/push notifications.
-- No new external services, paid AI APIs, database migrations, or environment variables are required.
+NOTA DE TRANSPARENCIA PUBLICITARIA
+- No ocultar ni camuflar publicidad como si fuera navegación o contenido editorial. Los anuncios deben identificarse claramente.
+- No insertar anuncios en el medio de un clic hacia la tienda, ni crear botones engañosos, redirecciones forzadas o anuncios que imiten el botón de continuar.
+- La tarjeta patrocinada del detalle solo aparece cuando existe una campaña directa válida en SPONSORED_CAMPAIGN_JSON. Sin campaña, no inventa anuncios ni ingresos.
+- Google AdSense requiere aprobación y configuración real; los espacios preparados no garantizan aprobación ni generan ingresos hasta que la cuenta y los bloques estén activos.
+- Los enlaces de afiliados requieren acuerdos/programas activos y enlaces oficiales. Actualmente no hay programas de comisión configurados.
