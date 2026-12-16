@@ -1,7 +1,7 @@
-T DROV CORPORATION — V15 USER ACCOUNTS & PERSONAL DASHBOARD
+T DROV CORPORATION — V16 ADAPTIVE EXPERIENCE & ACCOUNT SECURITY
 ============================================================
 
-V15 builds on V14 Global Price Intelligence. It keeps the V14 global Google Shopping search, multi-market selection, indicative FX conversion, comparison engine, typographic logo and cinematic intro.
+V16 builds on V15 Global Price Intelligence. It keeps the V14 global Google Shopping search, multi-market selection, indicative FX conversion, comparison engine, typographic logo and cinematic intro.
 
 NEW IN V15
 ----------
@@ -16,7 +16,7 @@ NEW IN V15
 
 IMPORTANT: DATABASE REQUIRED FOR ACCOUNTS
 -----------------------------------------
-The Render web service's local filesystem is not a reliable permanent database. V15 therefore uses PostgreSQL for persistent account data. A PostgreSQL database must be created with a managed provider and its connection URL stored as DATABASE_URL in the Render service environment.
+The Render web service's local filesystem is not a reliable permanent database. V16 therefore uses PostgreSQL for persistent account data. A PostgreSQL database must be created with a managed provider and its connection URL stored as DATABASE_URL in the Render service environment.
 
 Deployment outline:
 1. Create a PostgreSQL database with a managed PostgreSQL provider (for example, Neon or another PostgreSQL host).
@@ -25,7 +25,7 @@ Deployment outline:
 4. Name: DATABASE_URL
 5. Value: the private PostgreSQL connection string supplied by the database provider. Use the provider's pooled connection string if it offers one.
 6. Save changes and redeploy. The server creates the required tables automatically on startup.
-7. Check https://t-drov.onrender.com/api/health. Expected: version 1.9.0 and database "connected".
+7. Check https://t-drov.onrender.com/api/health. Expected: version 2.0.0 and database "connected".
 8. Open the website, create a test account, sign out, and sign in again. Save a favorite and confirm it remains after signing back in.
 
 Do not change or delete SERPAPI_API_KEY. V15 does not require a new search API key. MELI_ACCESS_TOKEN remains optional.
@@ -56,3 +56,21 @@ DATABASE_URL      Required for persistent accounts and dashboard data
 MELI_ACCESS_TOKEN Optional Mercado Libre integration
 
 All product prices, stock, shipping, duties and taxes must be verified with the retailer. Exchange rates are indicative reference values.
+
+
+V16 ADDITIONS
+-------------
+- Personalized, rotating welcome message; signed-in users are greeted by first name.
+- Automatic country/language defaults from browser locale and time zone (no precise geolocation permission requested).
+- User-controlled country, language and display currency settings; local preferences persist in the browser and signed-in preferences sync to PostgreSQL.
+- Added sign-out-all-devices control.
+- Added server-side authentication attempt throttling, same-origin checks for state-changing account requests, and additional response security headers.
+- Existing search, comparison, favorites, history, price targets and account data are retained.
+
+LANGUAGE SCOPE
+--------------
+The V16 interface language selector supports Spanish, English and Portuguese. Product names and retailer-provided listing text remain in the language supplied by the source. Country detection is an estimate from browser language/time zone; users can override it.
+
+SECURITY LIMITATIONS
+-------------------
+This version adds baseline protections but is not a formal security audit. Email verification, password recovery, MFA/passkeys, and email notifications require a verified email delivery provider and are not claimed as active features. Do not launch public paid accounts until privacy, terms, data retention and security review are completed.

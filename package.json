@@ -1,8 +1,8 @@
 {
   "name": "tdrov-corporation",
-  "version": "1.9.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Global product search, comparison and personal shopping dashboard",
+  "description": "Adaptive global product discovery, comparison and secure personal shopping dashboard",
   "scripts": {
     "start": "node server.js"
   },
