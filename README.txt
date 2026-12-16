@@ -97,3 +97,13 @@ V18 VALIDATION NOTES
 - Node.js syntax checks and ZIP integrity should be run before deployment. Live Google Shopping, Neon and external FX behavior must be checked after deployment using /api/health and a real search.
 - The assistant compares listed offers, not guaranteed final checkout costs. Shipping, taxes, payment fees, stock and product authenticity remain subject to retailer confirmation.
 - Global searches use up to three markets by default and up to four by manual selection. More markets increase SerpApi usage.
+
+
+V19 — PREMIUM INTERFACE + FLOATING SHOPPING ASSISTANT (2.3.0)
+- Replaces the embedded assistant section with a floating animated assistant orb and expandable chat panel.
+- Chat can initiate a global product search from a natural-language product request.
+- Compares only live offers returned by the existing search API; it does not invent prices, shipping, taxes, ratings or seller facts.
+- Includes quick prompts, conversation reset, unread indicator, keyboard Escape close, responsive mobile layout and reduced-motion support.
+- Refines the visual system with glass navigation, silver gradients, restrained glow, product-card depth, hover feedback and section motion.
+- Preserves the existing Node server, Neon/PostgreSQL account features, SerpApi integration, favorites, history, price alerts, region/language preferences and comparison logic.
+- No new dependencies or environment variables. Keep DATABASE_URL and SERPAPI_API_KEY configured in Render. Do not upload .env.

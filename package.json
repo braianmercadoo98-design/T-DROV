@@ -1,8 +1,8 @@
 {
   "name": "tdrov-corporation",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": true,
-  "description": "Global multi-market shopping intelligence and grounded product guidance",
+  "description": "Global shopping intelligence with a floating, results-grounded shopping assistant",
   "scripts": {
     "start": "node server.js"
   },
