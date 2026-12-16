@@ -1,44 +1,31 @@
-T DROV CORPORATION — V21.0
-Native Shopping Intelligence + Full Visual Remaster
-===================================================
+T DROV CORPORATION — V21.1 AURORA GLASS REMASTER
+
+This update is a visual remaster of V21.0. It keeps the native shopping assistant, global Google Shopping search, accounts, favorites, search history, price alerts, regional preferences, comparison tools and existing database structure.
 
 WHAT CHANGED
-------------
-- The OpenAI API integration has been removed. The application does not call OpenAI or require OPENAI_API_KEY / OPENAI_MODEL.
-- The assistant now runs a native rule-based shopping-intelligence engine in the Node.js server. It handles greetings, capabilities, product ranking, comparable-price checks, ratings, ordinal references (first/second/etc.), purchase checklists and conversation follow-ups.
-- Product analysis uses only live listings supplied by T DROV. It does not invent prices, ratings, seller trust, warranties, shipping or taxes.
-- Explicit web-research questions can use Google organic results through the existing SerpApi account. Source titles, snippets and original URLs are shown in the chat. Identical queries are cached for 15 minutes.
-- Web research shares the existing SerpApi quota with Google Shopping. It is not an unlimited free search service and may use quota from the existing SerpApi plan. No new provider or AI subscription is added.
-- Existing account authentication, Neon/PostgreSQL data, favorites, search history, price alerts, language, region, currency, assistant preferences and conversation history are preserved. No tables are dropped.
-- The full page has a visual remaster: cinematic intro, typographic-only logo (no logo image), glassmorphism, silver/blue lighting, refined hero, responsive search surface, glass product cards, categories, account dialogs and assistant panel.
-- No new npm dependencies.
+- Fixed the hero heading decoration that could appear as an unwanted white bar. The small eyebrow rule is removed and decorative layers cannot cover the headline.
+- Full visual redesign using deep petrol blue, graphite, luminous cyan, blue and violet accents.
+- New glass surfaces, layered lighting, refined borders, depth, shadows and hover states.
+- Remastered intro, navigation, hero, search surface, product cards, comparison workspace, categories, editorial sections, account and product dialogs, locale panel, assistant and footer.
+- Typography-built T DROV logo retained. No logo image added.
+- Responsive layouts and reduced-motion support retained.
 
-RENDER ENVIRONMENT
-------------------
-Keep these existing variables: 
-- DATABASE_URL (Neon PostgreSQL)
-- SERPAPI_API_KEY (Google Shopping and optional web research)
-- MELI_ACCESS_TOKEN (optional Mercado Libre integration)
+DEPLOY
+1. Extract this ZIP.
+2. Open the T-DROV GitHub repository on branch main.
+3. Choose Add file > Upload files.
+4. Upload the seven project files directly into the repository root, replacing the existing versions.
+5. Do not upload a local .env file. Do not delete or change DATABASE_URL or SERPAPI_API_KEY in Render.
+6. Commit the changes and wait for the Render deployment to finish.
+7. Open https://t-drov.onrender.com and force-refresh with Ctrl+F5.
 
-OPENAI_API_KEY and OPENAI_MODEL are no longer read by V21. You may leave any old values in Render; V21 will not use them or send requests to OpenAI. Removing them is optional and not needed for deployment.
+VERIFY
+- Open /api/health. Expected version: 3.1.0. Assistant engine: native-shopping-intelligence.
+- Test product search, comparison and the assistant.
+- Test sign-in, favorites, history, alerts and region/language preferences.
 
-DEPLOYMENT
-----------
-1. Download and extract the V21 ZIP.
-2. Upload the seven project files to the root of the existing GitHub repository, replacing the previous versions.
-3. Do not upload .env. Do not delete or overwrite DATABASE_URL or SERPAPI_API_KEY in Render.
-4. Commit the GitHub changes and wait for Render to deploy.
-5. Open the website and force-refresh (Ctrl+F5).
-
-TESTS AFTER DEPLOYMENT
-----------------------
-- Open /api/health. Expected: version 3.0.0 and assistant.engine native-shopping-intelligence.
-- Chat: “Hola T DROV, ¿qué podés hacer?”
-- Run a product search, then ask: “¿Cuál es la más barata?”
-- Ask: “¿Cuál me recomendás?” and “¿Qué debería revisar antes de comprar?”
-- Web research: “Investigá qué diferencias hay entre OLED y Mini LED”. This uses the existing SerpApi search quota.
-- Verify account login, favorites, history, alerts and saved preferences.
-
-VALIDATION SCOPE
-----------------
-Node.js syntax checks, local assistant endpoint smoke tests and ZIP integrity are checked before release. A local smoke test does not prove the live Render deployment, Neon connection or external SerpApi provider. Those require the post-deployment tests above.
+NOTES
+- This is a visual and presentation update. It does not require a new paid AI API or new external service.
+- Web research still uses the existing SerpApi key and its existing plan quota.
+- Keep your existing Neon DATABASE_URL and SERPAPI_API_KEY configured in Render.
+- Never share API keys, database URLs or passwords in screenshots or chat.
