@@ -197,7 +197,7 @@ $('#revokeSessionsBtn')?.addEventListener('click',async()=>{if(!confirm('This wi
  async function persistMessage(role,content){
   if(accountUser){try{await fetch('/api/account/assistant-history',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({conversationId:threadId(),role,content})})}catch(e){console.warn('Assistant history sync unavailable')}}else storeGuestHistory();
  }
- async function pushMessage(role,content){conversation.push({role,content:String(content||'').slice(0,2000)});if(conversation.length>30)conversation.splice(0,conversation.length-30);await persistMessage(role,content)}
+ async function pushMessage(role,content){const message={role,content:String(content||'').slice(0,2000)};conversation.push(message);if(conversation.length>30)conversation.splice(0,conversation.length-30);addMessage(message.role,message.content);storeGuestHistory();await persistMessage(message.role,message.content)}
  function setBusy(value){
   assistantBusy=Boolean(value);const submit=form.querySelector('button[type="submit"]');if(submit)submit.disabled=assistantBusy;input.disabled=assistantBusy;
   if(assistantBusy){context.textContent='T DROV está preparando una respuesta…';if(!loadingNode){loadingNode=document.createElement('div');loadingNode.className='td-ai-typing';loadingNode.setAttribute('aria-label','El asistente está escribiendo');loadingNode.innerHTML='<span></span><span></span><span></span>';messages.append(loadingNode);scrollBottom()}}
