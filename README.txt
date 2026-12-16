@@ -20,7 +20,7 @@ DEPLOY
 7. Open https://t-drov.onrender.com and force-refresh with Ctrl+F5.
 
 VERIFY
-- Open /api/health. Expected version: 3.1.0. Assistant engine: native-shopping-intelligence.
+- Open /api/health. Expected version: 3.3.0. Assistant engine: native-shopping-intelligence.
 - Test product search, comparison and the assistant.
 - Test sign-in, favorites, history, alerts and region/language preferences.
 
@@ -31,19 +31,20 @@ NOTES
 - Never share API keys, database URLs or passwords in screenshots or chat.
 
 
-T DROV V22.0 — GLOBAL MARKET CONTROL CENTER
-Version: 3.2.0
+T DROV V23.0 — INTEGRATED COMPARISON & PRICE WATCH
+Version: 3.3.0
 
 NEW IN THIS RELEASE
 - Advanced live-result filters: market, source and minimum published rating.
 - Expanded sorting: most relevant, lowest price, highest price, best rated and A–Z.
 - Result filters operate on the offers already returned; they do not trigger extra provider searches.
 - Improved market scan control panel with responsive layout.
+- Integrated floating comparison dock stays visible with product results; no forced page jump. Quick verdict first, full technical comparison on demand.
 - Comparison workbench retains currency conversion, estimated landed-cost inputs, model/specification signals, seller and shipping data, and explicit missing-data warnings.
 - Global search now caches identical query/market combinations for 3 minutes to reduce repeated provider calls.
 - Global search has a per-IP temporary request limit to protect provider quota from accidental bursts.
 - Static responses add clickjacking, MIME-sniffing, referrer and permissions headers; HTML revalidates while assets use short caching.
-- Health endpoint reports version 3.2.0 and built-in assistant capabilities.
+- Health endpoint reports version 3.3.0 and built-in assistant capabilities.
 - SEO metadata refined for indexability and social previews.
 
 IMPORTANT LIMITATIONS
@@ -55,4 +56,13 @@ IMPORTANT LIMITATIONS
 
 DEPLOYMENT
 Upload the seven project files to the GitHub repository root and commit to main. Render should deploy automatically. Keep DATABASE_URL and SERPAPI_API_KEY configured in Render. Do not upload .env or overwrite private secrets.
-After deployment, check /api/health and confirm version 3.2.0. Test one query across two markets, then filter by market/source/rating, test each sorting mode, compare two or three offers, and verify account login/favorites/history.
+After deployment, check /api/health and confirm version 3.3.0. Test one query across two markets, then filter by market/source/rating, test each sorting mode, compare two or three offers, and verify account login/favorites/history.
+
+
+V23.0 — Integrated Comparison & Price Watch
+- The comparison workspace is a compact floating dock attached to the live results experience; selecting offers no longer scrolls the page to a separate comparison section.
+- Quick comparison cards show selected listings and a cautious first-pair identity assessment; the full specification matrix is collapsed until requested.
+- Remove offers directly from the comparison dock; up to three offers remain supported.
+- Search requests use a client-side timeout and keep the server's three-minute search cache. Global Google Shopping market requests and the optional Mercado Libre request execute concurrently.
+- Saved price targets are checked when a signed-in user performs another search and the exact same listing ID and currency reappear. This is not continuous background monitoring and does not send email/push notifications.
+- No new external services, paid AI APIs, database migrations, or environment variables are required.
