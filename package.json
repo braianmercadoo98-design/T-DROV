@@ -1,8 +1,8 @@
 {
   "name": "tdrov-corporation",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "private": true,
-  "description": "Hybrid AI global shopping intelligence with account-synced shopping preferences",
+  "description": "Hybrid AI shopping assistant with grounded product analysis and persistent conversation context",
   "scripts": {
     "start": "node server.js"
   },

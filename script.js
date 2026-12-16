@@ -119,11 +119,11 @@ async function syncFavorites(){const d=await accountRequest('/api/account/favori
 async function loadDashboard(){if(!accountUser)return;const content=$('#dashboardContent');content.innerHTML='<p class="dashboard-loading">Loading your personal space…</p>';try{let data;if(dashboardTab==='favorites'){data=await accountRequest('/api/account/favorites');content.innerHTML='';if(!data.items.length){content.innerHTML='<p class="dashboard-empty">No favorites yet. Save products while you explore.</p>';return}data.items.forEach(row=>{const item=document.createElement('div');item.className='dashboard-row';const title=document.createElement('strong');title.textContent=row.product?.name||row.product_id;const meta=document.createElement('small');meta.textContent=row.product?.source||'Saved product';const remove=document.createElement('button');remove.textContent='Remove';remove.addEventListener('click',async()=>{await accountRequest('/api/account/favorites/'+encodeURIComponent(row.product_id),{method:'DELETE'});await syncFavorites();loadDashboard()});item.append(title,meta,remove);content.append(item)})}else if(dashboardTab==='history'){data=await accountRequest('/api/account/history');content.innerHTML='';if(!data.items.length){content.innerHTML='<p class="dashboard-empty">Your searches will appear here after you sign in.</p>';return}data.items.forEach(row=>{const item=document.createElement('button');item.className='history-row';item.textContent=row.query;item.addEventListener('click',()=>{hideAccount();$('#searchInput').value=row.query;doSearch(row.query)});content.append(item)})}else{data=await accountRequest('/api/account/alerts');content.innerHTML='';if(!data.items.length){content.innerHTML='<p class="dashboard-empty">No price targets saved yet. Open a product and set a target price.</p>';return}data.items.forEach(row=>{const item=document.createElement('div');item.className='dashboard-row';const title=document.createElement('strong');title.textContent=row.product_name;const meta=document.createElement('small');meta.textContent=`Target: ${row.currency} ${Number(row.target_price).toLocaleString()}`;const remove=document.createElement('button');remove.textContent='Remove';remove.addEventListener('click',async()=>{await accountRequest('/api/account/alerts/'+row.id,{method:'DELETE'});loadDashboard()});item.append(title,meta,remove);content.append(item)})}}catch(e){content.innerHTML='';const msg=document.createElement('p');msg.className='dashboard-empty';msg.textContent=e.message;content.append(msg)}}
 $('#accountTrigger').addEventListener('click',showAccount);$('#accountClose').addEventListener('click',hideAccount);accountModal.addEventListener('click',e=>{if(e.target===accountModal)hideAccount()});$$('[data-auth-mode]').forEach(b=>b.addEventListener('click',()=>setAuthMode(b.dataset.authMode)));$$('[data-dash-tab]').forEach(b=>b.addEventListener('click',()=>{dashboardTab=b.dataset.dashTab;$$('[data-dash-tab]').forEach(x=>x.classList.toggle('active',x===b));loadDashboard()}));
 $('#authForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('#authForm button[type=submit]');btn.disabled=true;$('#authError').textContent='';try{const body={email:$('#authEmail').value,password:$('#authPassword').value};if(authMode==='register')body.name=$('#authName').value;const d=await accountRequest('/api/auth/'+(authMode==='register'?'register':'login'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});accountUser=d.user;refreshAccountTrigger();document.dispatchEvent(new Event('tdrov:user-ready'));$('#authView').hidden=true;$('#dashboardView').hidden=false;$('#accountWelcome').textContent=`Welcome, ${accountUser.name}`;await syncFavorites();loadDashboard()}catch(err){$('#authError').textContent=err.message}finally{btn.disabled=false}});
-$('#signoutBtn').addEventListener('click',async()=>{try{await accountRequest('/api/auth/logout',{method:'POST'})}catch{}accountUser=null;saved.clear();updateSaved();render();$('#dashboardView').hidden=true;$('#authView').hidden=false;refreshAccountTrigger();setAuthMode('login');toast('Signed out')});
+$('#signoutBtn').addEventListener('click',async()=>{try{await accountRequest('/api/auth/logout',{method:'POST'})}catch{}accountUser=null;saved.clear();updateSaved();render();$('#dashboardView').hidden=true;$('#authView').hidden=false;refreshAccountTrigger();document.dispatchEvent(new Event('tdrov:user-signed-out'));setAuthMode('login');toast('Signed out')});
 accountRequest('/api/account/me').then(async d=>{if(d.user){accountUser=d.user;refreshAccountTrigger();document.dispatchEvent(new Event('tdrov:user-ready'));$('#authView').hidden=true;$('#dashboardView').hidden=false;$('#accountWelcome').textContent=`Welcome back, ${d.user.name}`;await syncFavorites()}}).catch(()=>{});
 
 
-$('#revokeSessionsBtn')?.addEventListener('click',async()=>{if(!confirm('This will sign out all devices, including this one. Continue?'))return;try{await accountRequest('/api/auth/logout-all',{method:'POST'});accountUser=null;saved.clear();updateSaved();render();$('#dashboardView').hidden=true;$('#authView').hidden=false;refreshAccountTrigger();toast('All sessions have been signed out')}catch(e){toast(e.message)}});
+$('#revokeSessionsBtn')?.addEventListener('click',async()=>{if(!confirm('This will sign out all devices, including this one. Continue?'))return;try{await accountRequest('/api/auth/logout-all',{method:'POST'});accountUser=null;saved.clear();updateSaved();render();$('#dashboardView').hidden=true;$('#authView').hidden=false;refreshAccountTrigger();document.dispatchEvent(new Event('tdrov:user-signed-out'));toast('All sessions have been signed out')}catch(e){toast(e.message)}});
 /* V16 adaptive locale + personal welcome */
 (()=>{
  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -168,12 +168,16 @@ $('#revokeSessionsBtn')?.addEventListener('click',async()=>{if(!confirm('This wi
 })();
 
 
-/* V19 — floating T DROV assistant. Conversational UI, grounded in current search data. */
+/* V20.1 — persistent, product-grounded T DROV assistant. */
 (()=>{
  const launcher=$('#tdAiLauncher'),panel=$('#tdAiPanel'),close=$('#tdAiClose'),clear=$('#tdAiClear'),form=$('#assistantForm'),input=$('#assistantQuestion'),messages=$('#tdAiMessages'),quick=$('#tdAiQuick'),unread=$('#tdAiUnread'),context=$('#tdAiContext');
- if(!launcher||!panel||!form||!input||!messages)return;
- let isOpen=false,pendingSearch=false,hasUnread=false,assistantBusy=false,assistantProfile='';
+ if(!launcher||!panel||!form||!input||!messages||!quick||!context)return;
+ let isOpen=false,pendingSearch=false,hasUnread=false,assistantBusy=false,assistantProfile='',loadingNode=null;
  const conversation=[];
+ const safeStore={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},remove(k){try{localStorage.removeItem(k)}catch{}}};
+ const userKey=()=>accountUser?.id?`user_${accountUser.id}`:'guest';
+ const threadKey=()=>`tdrov_assistant_thread_${userKey()}`;
+ function threadId(){let id=safeStore.get(threadKey());if(!id){id=(crypto.randomUUID?.()||`tdrov_${Date.now()}_${Math.random().toString(36).slice(2)}`).replace(/[^a-zA-Z0-9_-]/g,'');safeStore.set(threadKey(),id)}return id}
  const live=()=>Array.isArray(liveProducts)?liveProducts.filter(p=>p&&p.live&&Number(p.price)>0):[];
  const priceUSD=p=>typeof approximateUSD==='function'?approximateUSD(p):((p.currency||'USD')==='USD'?Number(p.price):null);
  const fmt=p=>{try{return new Intl.NumberFormat(undefined,{style:'currency',currency:p.currency||'USD',maximumFractionDigits:2}).format(Number(p.price))}catch{return `${p.currency||''} ${p.price}`}};
@@ -188,65 +192,73 @@ $('#revokeSessionsBtn')?.addEventListener('click',async()=>{if(!confirm('This wi
   const time=document.createElement('time');time.textContent=stamp();bubble.append(label,p,time);article.append(avatar,bubble);messages.append(article);scrollBottom();
   if(!isOpen&&role==='assistant'){hasUnread=true;unread.hidden=false}
  }
- function setBusy(value){assistantBusy=Boolean(value);form.querySelector('button[type="submit"]').disabled=assistantBusy;input.disabled=assistantBusy;context.textContent=assistantBusy?'T DROV is thinking…':(currentQuery?`Analyzing live results for: ${currentQuery}`:'Ready to explore the global market')}
+ function renderStored(){messages.innerHTML='';if(!conversation.length){addMessage('assistant','¡Hola! Soy tu asistente de compras. Contame qué producto buscás o preguntame por las ofertas que encontraste.');return}conversation.forEach(m=>addMessage(m.role,m.content))}
+ function storeGuestHistory(){if(accountUser)return;safeStore.set('tdrov_assistant_guest_history',JSON.stringify(conversation.slice(-30)))}
+ async function persistMessage(role,content){
+  if(accountUser){try{await fetch('/api/account/assistant-history',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({conversationId:threadId(),role,content})})}catch(e){console.warn('Assistant history sync unavailable')}}else storeGuestHistory();
+ }
+ async function pushMessage(role,content){conversation.push({role,content:String(content||'').slice(0,2000)});if(conversation.length>30)conversation.splice(0,conversation.length-30);await persistMessage(role,content)}
+ function setBusy(value){
+  assistantBusy=Boolean(value);const submit=form.querySelector('button[type="submit"]');if(submit)submit.disabled=assistantBusy;input.disabled=assistantBusy;
+  if(assistantBusy){context.textContent='T DROV está preparando una respuesta…';if(!loadingNode){loadingNode=document.createElement('div');loadingNode.className='td-ai-typing';loadingNode.setAttribute('aria-label','El asistente está escribiendo');loadingNode.innerHTML='<span></span><span></span><span></span>';messages.append(loadingNode);scrollBottom()}}
+  else{loadingNode?.remove();loadingNode=null;setContext()}
+ }
+ function setContext(){context.textContent=currentQuery?`Analizando resultados reales: ${currentQuery}`:'Listo para explorar el mercado global'}
  async function askHybrid(question,items){
-  const history=conversation.slice(-9,-1).map(x=>({role:x.role,content:x.content}));
-  const response=await fetch('/api/assistant/chat',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:question,history,products:items.slice(0,12).map(p=>({name:p.name,price:p.price,currency:p.currency,market:p.market,site:p.site,seller:p.seller,rating:p.rating,reviews:p.reviews,shipping:p.shipping,permalink:p.permalink}))})});
-  const data=await response.json();if(!response.ok)throw new Error(data.error||'Assistant unavailable');
-  return data.mode==='ai'&&data.reply?data.reply:null;
+  const prefs=(()=>{try{return JSON.parse(localStorage.getItem('tdrov_preferences')||'{}')}catch{return {}}})();
+  const history=conversation.slice(-13,-1).map(x=>({role:x.role,content:x.content}));
+  const payload={message:question,currentSearch:String(currentQuery||'').slice(0,180),history,locale:{language:document.documentElement.lang||prefs.language||'es',country:prefs.country||'',currency:prefs.currency||''},products:items.slice(0,20).map(p=>({id:p.id,name:p.name,description:p.description,price:p.price,comparablePriceUSD:priceUSD(p),currency:p.currency,market:p.market,site:p.site,source:p.source,seller:p.seller,condition:p.condition,rating:p.rating,reviews:p.reviews,shipping:p.shipping,permalink:p.permalink}))};
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+  try{const response=await fetch('/api/assistant/chat',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});let data={};try{data=await response.json()}catch{}if(!response.ok)throw new Error(data.error||`Error del asistente (${response.status})`);return data.mode==='ai'&&data.reply?data.reply:null}finally{clearTimeout(timer)}
  }
  async function savePreferenceFromMessage(q){
-  if(!accountUser)return false;
-  if(/(olvid[aá]|borr[aá]|elimin[aá]).*(preferencias|perfil|memoria)|((forget|clear|delete).*(preferences|profile|memory))/i.test(q)){assistantProfile='';try{await fetch('/api/account/assistant-profile',{method:'PUT',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({preferences:''})});addMessage('assistant','Listo. Borré las preferencias de compra guardadas en tu cuenta.');return true}catch{return false}}
-  if(!/(record[aá]|remember|mi presupuesto|prefiero|me interesa|me gustan|priorizo)/i.test(q))return false;
-  const next=(assistantProfile?assistantProfile+'\n':'')+q;
-  assistantProfile=next.slice(-1000);
-  try{await fetch('/api/account/assistant-profile',{method:'PUT',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({preferences:assistantProfile})});addMessage('assistant','Perfecto. Guardé esa preferencia en tu cuenta para tenerla en cuenta en próximas conversaciones. Podés pedirme que la cambie o la borre.');return true}catch{return false}
+  const forget=/(olvid[aá]|borr[aá]|elimin[aá]).*(preferencias|perfil|memoria)|((forget|clear|delete).*(preferences|profile|memory))/i.test(q);
+  const save=/(record[aá]|recordá|remember|mi presupuesto|prefiero|me gusta|me gustan|me interesa|priorizo|evit[aá])/i.test(q);
+  if(!forget&&!save)return false;
+  if(!accountUser){await pushMessage('assistant','Puedo tenerlo en cuenta en esta conversación. Para guardar tus preferencias de compra en tu cuenta y recuperarlas después, primero iniciá sesión.');return true}
+  try{
+   if(forget){const r=await fetch('/api/account/assistant-profile',{method:'PUT',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({preferences:''})});if(!r.ok)throw new Error('No se pudieron borrar las preferencias guardadas.');assistantProfile='';await pushMessage('assistant','Listo. Borré las preferencias de compra guardadas en tu cuenta.');return true}
+   const next=(assistantProfile?assistantProfile+'\n':'')+q;const updated=next.slice(-1000);const r=await fetch('/api/account/assistant-profile',{method:'PUT',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({preferences:updated})});if(!r.ok)throw new Error('No se pudieron guardar las preferencias.');assistantProfile=updated;await pushMessage('assistant','Perfecto. Guardé esa preferencia en tu cuenta para tenerla en cuenta en próximas conversaciones. Podés pedirme que la cambie o la borre.');return true;
+  }catch(e){await pushMessage('assistant',e.message||'No pude guardar esa preferencia. Intentá de nuevo.');return true}
  }
  async function loadAssistantProfile(){if(!accountUser){assistantProfile='';return}try{const r=await fetch('/api/account/assistant-profile',{credentials:'same-origin'});if(r.ok){const d=await r.json();assistantProfile=String(d.profile?.preferences||'')}}catch{}}
+ async function loadConversation(){
+  conversation.length=0;
+  if(accountUser){try{const r=await fetch(`/api/account/assistant-history?conversationId=${encodeURIComponent(threadId())}`,{credentials:'same-origin'});if(r.ok){const d=await r.json();(d.items||[]).forEach(x=>{if(['user','assistant'].includes(x.role))conversation.push({role:x.role,content:String(x.content||'')})})}}catch{}}
+  else{try{const d=JSON.parse(safeStore.get('tdrov_assistant_guest_history')||'[]');if(Array.isArray(d))d.slice(-30).forEach(x=>{if(['user','assistant'].includes(x.role))conversation.push({role:x.role,content:String(x.content||'')})})}catch{}}
+  renderStored();
+ }
  function setOpen(value){isOpen=Boolean(value);panel.classList.toggle('is-open',isOpen);panel.setAttribute('aria-hidden',String(!isOpen));launcher.setAttribute('aria-expanded',String(isOpen));launcher.setAttribute('aria-label',isOpen?'Minimizar asistente T DROV':'Abrir asistente inteligente T DROV');if(isOpen){hasUnread=false;unread.hidden=true;setTimeout(()=>input.focus(),180);scrollBottom()}else launcher.focus()}
  launcher.addEventListener('click',()=>setOpen(!isOpen));close.addEventListener('click',()=>setOpen(false));
- clear.addEventListener('click',()=>{messages.innerHTML='';conversation.length=0;addMessage('assistant','Conversación reiniciada. ¿Qué producto querés encontrar o comparar?');context.textContent='Ready to explore the global market';});
+ clear.addEventListener('click',async()=>{conversation.length=0;if(accountUser){try{await fetch(`/api/account/assistant-history?conversationId=${encodeURIComponent(threadId())}`,{method:'DELETE',credentials:'same-origin'})}catch{}}else safeStore.remove('tdrov_assistant_guest_history');renderStored();setContext()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen)setOpen(false)});
- function setContext(){context.textContent=currentQuery?`Analyzing live results for: ${currentQuery}`:'Ready to explore the global market'}
- function isProductDiscovery(q){const text=String(q||'').trim();if(/^(busca|buscar|buscame|búscame|find|search|look for|quiero comprar|necesito|estoy buscando|i need|i want to buy|show me)\b/i.test(text))return true;if(/^(hola|hello|buenas|buenos días|buenas tardes|qué podés|que podes|qué puedes|what can you do|who are you|quién sos|quien sos|cómo funciona|como funciona|gracias|thanks|ayuda|help)\b/i.test(text))return false;return text.length>=5&&!/(compare|compar|lowest|cheapest|price|precio|barat|before buying|antes de comprar|verify|verificar|rating|valoraci[oó]n|seller|vendedor|resumen|summary|qué podés|que podes|what can you do)/i.test(text)}
+ function isProductDiscovery(q){const text=String(q||'').trim();if(/^(busca|buscar|buscame|búscame|encontr[aá]|find|search|look for|quiero comprar|necesito comprar|estoy buscando|i need|i want to buy|show me)\b/i.test(text))return true;if(/^(hola|hello|buenas|buenos días|buenas tardes|qué podés|que podes|qué puedes|what can you do|who are you|quién sos|quien sos|cómo funciona|como funciona|gracias|thanks|ayuda|help)\b/i.test(text))return false;return text.length>=5&&!/(compare|compar|lowest|cheapest|price|precio|barat|before buying|antes de comprar|verify|verificar|rating|valoraci[oó]n|seller|vendedor|resumen|summary|qué podés|que podes|what can you do)/i.test(text)}
+ function localProductAnswer(q,items){
+  const normalized=items.filter(p=>Number(p.price)>0);if(!normalized.length)return 'Todavía no hay ofertas reales cargadas para analizar. Hacé una búsqueda y después puedo compararlas.';
+  const rates=normalized.map(p=>({p,usd:priceUSD(p)}));const comparable=rates.filter(x=>Number.isFinite(x.usd)).sort((a,b)=>a.usd-b.usd);const currencies=[...new Set(normalized.map(p=>p.currency).filter(Boolean))];
+  if(/before buying|check|verify|comprobar|verificar|antes de comprar|revisar/i.test(q)){const noRating=normalized.filter(p=>!p.rating).length;return `Antes de decidir, revisá que coincidan marca, modelo y variante; la reputación y las devoluciones del vendedor; garantía y estado; y el costo final de envío e impuestos.\n\n${noRating} de ${normalized.length} ofertas no informan valoración en los datos recibidos. No conviene asumir información que la publicación no muestra.`}
+  if(/lowest|cheapest|price|barat|precio|econ[oó]mic|menor/i.test(q)){if(comparable.length){const p=comparable[0].p;return `La oferta con menor precio comparable disponible es:\n\n${p.name}\n${fmt(p)} · ${p.market||p.site||'Mercado no indicado'}\nVendedor: ${p.seller||'No informado'}\n\nEs el precio publicado, no el costo final. Confirmá envío, impuestos y condiciones en la tienda.`}if(currencies.length>1)return `Encontré ofertas en distintas monedas (${currencies.join(', ')}), pero no tengo una conversión fiable para compararlas ahora. Puedo mostrarte las opciones separadas por moneda; no sería correcto declarar una como la más barata.`;const p=[...normalized].sort((a,b)=>Number(a.price)-Number(b.price))[0];return `La oferta con menor precio publicado en ${p.currency||'la moneda indicada'} es:\n${p.name}\n${fmt(p)} · ${p.market||p.site||'Mercado no indicado'}.`}
+  const display=(comparable.length?comparable.map(x=>x.p):normalized).slice(0,4);return `Encontré ${normalized.length} ofertas reales para “${currentQuery||'tu búsqueda'}”.\n\n${display.map((p,i)=>`${i+1}. ${p.name}\n${fmt(p)} · ${p.market||p.site||'Mercado no indicado'} · ${p.seller||'Vendedor no informado'}`).join('\n\n')}\n\nPuedo compararlas por precio, mercado y datos disponibles. La equivalencia exacta y el costo final deben confirmarse en cada publicación.`
+ }
  async function respond(question){
   const q=String(question||'').trim();if(!q||assistantBusy)return;
-  addMessage('user',q);conversation.push({role:'user',content:q});if(await savePreferenceFromMessage(q))return;
+  await pushMessage('user',q);
+  if(await savePreferenceFromMessage(q))return;
   const items=live();
-  if(!items.length){
-   if(!isProductDiscovery(q)){try{setBusy(true);const generalReply=await askHybrid(q,[]);if(generalReply){addMessage('assistant',generalReply);conversation.push({role:'assistant',content:generalReply});setBusy(false);return}}catch{}finally{setBusy(false)}}
-   if(isProductDiscovery(q)&&typeof doSearch==='function'){
-    pendingSearch=true;addMessage('assistant',`Voy a buscar “${q}” en los mercados seleccionados. Cuando lleguen los resultados, te ayudo a compararlos.`);context.textContent='Searching selected global markets…';
-    if($('#searchInput'))$('#searchInput').value=q;doSearch(q);return;
-   }
-   const friendly=/^(hola|hello|buenas|buenos días|buenas tardes)/i.test(q)?'¡Hola! Puedo ayudarte a encontrar productos, comparar ofertas internacionales, revisar vendedores y valorar qué opción conviene según tus prioridades. Decime qué estás buscando.':'Todavía no hay ofertas en vivo para analizar. Decime qué producto buscás y voy a iniciar una búsqueda global, o hacé una búsqueda desde el buscador principal.';addMessage('assistant',friendly);conversation.push({role:'assistant',content:friendly});return;
+  if(isProductDiscovery(q)&&typeof doSearch==='function'){
+   pendingSearch=true;const msg=`Voy a buscar “${q}” en los mercados seleccionados. Cuando lleguen los resultados, te ayudo a compararlos.`;await pushMessage('assistant',msg);context.textContent='Buscando en los mercados seleccionados…';if($('#searchInput'))$('#searchInput').value=q;doSearch(q);return;
   }
-  try{setBusy(true);const aiReply=await askHybrid(q,items);if(aiReply){addMessage('assistant',aiReply);conversation.push({role:'assistant',content:aiReply});if(conversation.length>12)conversation.splice(0,conversation.length-12);setBusy(false);setContext();return}}catch(err){context.textContent='Using product analysis mode'}finally{setBusy(false)}
-  const ranked=[...items].sort((a,b)=>{const av=priceUSD(a),bv=priceUSD(b);if(av===null&&bv===null)return 0;if(av===null)return 1;if(bv===null)return -1;return av-bv});
-  const best=ranked[0],sameCurrency=items.filter(p=>p.currency===best.currency).sort((a,b)=>Number(a.price)-Number(b.price));
-  const rated=items.filter(p=>Number(p.rating)>0).sort((a,b)=>Number(b.rating)-Number(a.rating));
-  let answer='';
-  if(/before buying|check|verify|comprobar|verificar|antes de comprar|revisar/i.test(q)){
-   const noRating=items.filter(p=>!p.rating).length;
-   answer=`Antes de decidir por “${currentQuery||'este producto'}”, revisá:\n• Que el modelo y la variante sean exactamente los que necesitás.\n• Reputación del vendedor y política de devolución.\n• Estado del producto y garantía.\n• Envío a tu destino, impuestos y precio final al pagar.\n\n${noRating} de ${items.length} ofertas no incluyen una valoración en los datos recibidos. No conviene asumir información que la publicación no muestra.`;
-  }else if(/compare|strongest|best|mejor|compar|conviene|recomend|opcion/i.test(q)){
-   answer=`Estas son hasta tres ofertas para revisar de “${currentQuery}”:\n\n${ranked.slice(0,3).map((p,i)=>`${i+1}. ${p.name}\n   ${fmt(p)} · ${p.market||p.site||'Mercado no indicado'}\n   Vendedor: ${p.seller||'No informado'}${p.rating?` · Valoración: ${p.rating}/5`:''}`).join('\n\n')}\n\nMi criterio: el precio más bajo no garantiza el mejor valor. Confirmá que sean el mismo modelo, el estado, la reputación del vendedor y el costo de entrega.`;
-  }else if(/lowest|cheapest|price|barat|precio|econ[oó]mic|menor/i.test(q)){
-   const chosen=priceUSD(best)!==null?best:(sameCurrency[0]||best);
-   answer=`La oferta con menor precio comparable disponible es:\n\n${chosen.name}\n${fmt(chosen)} · ${chosen.market||chosen.site||'Mercado no indicado'}\nVendedor: ${chosen.seller||'No informado'}\n\nEsto compara el precio publicado, no el costo final. Envío, impuestos, comisiones y tipo de cambio aplicado al pagar pueden modificar el total.`;
-  }else{
-   const marketCount=new Set(items.map(p=>p.market||p.site).filter(Boolean)).size;
-   answer=`Encontré ${items.length} ofertas en ${marketCount||'los'} mercado(s) para “${currentQuery}”.\n\nMenor precio comparable: ${best.name} — ${fmt(best)}.\n${rated.length?`Mejor valoración informada: ${rated[0].name} (${rated[0].rating}/5).`:'Las publicaciones no incluyen suficientes valoraciones para ordenar por calidad.'}\n\nPuedo comparar las opciones, buscar el menor precio o ayudarte a revisar qué falta antes de comprar.`;
-  }
-  addMessage('assistant',answer);conversation.push({role:'assistant',content:answer});if(conversation.length>12)conversation.splice(0,conversation.length-12);setContext();
+  let aiUnavailable=false;try{setBusy(true);const aiReply=await askHybrid(q,items);if(aiReply){await pushMessage('assistant',aiReply);return}}
+  catch(err){aiUnavailable=true;console.warn('T DROV assistant fallback:',err.message);}
+  finally{setBusy(false)}
+  if(items.length){const answer=localProductAnswer(q,items)+(aiUnavailable?'\n\nNota: la IA no respondió en este momento; te muestro un análisis local basado únicamente en los resultados cargados.':'');await pushMessage('assistant',answer);context.textContent=aiUnavailable?'Análisis local · IA temporalmente no disponible':'Análisis de los resultados disponibles';return}
+  const friendly=aiUnavailable?'No pude conectar con el servicio de IA en este momento. Podés intentar nuevamente en unos minutos o hacer una búsqueda de productos para que use el análisis local.':(/^(hola|hello|buenas|buenos días|buenas tardes)/i.test(q)?'¡Hola! Puedo ayudarte a encontrar productos, comparar ofertas internacionales y revisar qué información conviene verificar antes de comprar. ¿Qué estás buscando?':'Todavía no tengo ofertas en vivo para analizar. Decime qué producto querés buscar o iniciá una búsqueda desde el buscador principal.');await pushMessage('assistant',friendly);
  }
  form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;input.value='';respond(q)});
  quick.querySelectorAll('[data-ai-prompt]').forEach(b=>b.addEventListener('click',()=>respond(b.dataset.aiPrompt)));
- document.addEventListener('tdrov:search-updated',()=>{
-  setContext();if(pendingSearch){pendingSearch=false;const items=live();if(items.length){addMessage('assistant',`Listo. Encontré ${items.length} ofertas reales para “${currentQuery}”. Ya podés pedirme que compare precios, mercados y vendedores.`)}else{addMessage('assistant','La búsqueda terminó, pero no devolvió ofertas para esa consulta. Probá con otro nombre o agregá marca y modelo.')}}
- });
- document.addEventListener('tdrov:search-failed',()=>{if(pendingSearch){pendingSearch=false;context.textContent='Search unavailable';addMessage('assistant','No pude completar esa búsqueda ahora. Revisá la conexión o probá de nuevo desde el buscador principal.')}});
- document.addEventListener('tdrov:user-ready',()=>{loadAssistantProfile();setContext()});
- if(typeof accountUser!=='undefined'&&accountUser)loadAssistantProfile();
+ document.addEventListener('tdrov:search-updated',async()=>{setContext();if(pendingSearch){pendingSearch=false;const items=live();const msg=items.length?`Listo. Encontré ${items.length} ofertas reales para “${currentQuery}”. Ya podés pedirme que compare precios, mercados y vendedores.`:'La búsqueda terminó, pero no devolvió ofertas para esa consulta. Probá con otro nombre o agregá marca y modelo.';await pushMessage('assistant',msg)}});
+ document.addEventListener('tdrov:search-failed',async()=>{if(pendingSearch){pendingSearch=false;context.textContent='Búsqueda no disponible';await pushMessage('assistant','No pude completar esa búsqueda ahora. Revisá la conexión o probá de nuevo desde el buscador principal.')}});
+ document.addEventListener('tdrov:user-ready',async()=>{await Promise.all([loadAssistantProfile(),loadConversation()]);setContext()});
+ document.addEventListener('tdrov:user-signed-out',async()=>{conversation.length=0;assistantProfile='';await loadConversation();setContext()});
+ if(typeof accountUser!=='undefined'&&accountUser){Promise.all([loadAssistantProfile(),loadConversation()]).then(setContext)}else loadConversation();
 })();

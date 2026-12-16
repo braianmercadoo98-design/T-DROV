@@ -1,4 +1,4 @@
-T DROV CORPORATION — V16 ADAPTIVE EXPERIENCE & ACCOUNT SECURITY
+T DROV CORPORATION — V20.1 ASSISTANT RELIABILITY UPDATE
 ============================================================
 
 V16 builds on V15 Global Price Intelligence. It keeps the V14 global Google Shopping search, multi-market selection, indicative FX conversion, comparison engine, typographic logo and cinematic intro.
@@ -123,3 +123,27 @@ OPTIONAL AI CONFIGURATION
 To enable conversational AI, configure OPENAI_API_KEY in Render > T-DROV > Environment. Optionally set OPENAI_MODEL to a model enabled for your API project. Never put the key in index.html, script.js, GitHub or a public .env file. The key is optional: without it, the local product analysis remains active. API usage may incur charges; an adult account owner should review provider terms, billing and spending limits before enabling it.
 
 New database table assistant_profiles is created automatically with CREATE TABLE IF NOT EXISTS. Existing user data is not deleted or reset.
+
+
+V20.1 — ASSISTANT RELIABILITY UPDATE (2.4.1)
+===========================================
+- Preserves the V20 design, global search, accounts, favorites, search history, price targets, regional preferences and OpenAI Responses API integration.
+- Improves product grounding: sends up to 20 live listings with source, model/title, description, market, currency, seller, rating, shipping and original product link where available. The assistant receives indicative USD-equivalent prices when the site's reference FX data is available; it must label those conversions as estimates and must not compare unlike currencies when no conversion is supplied. It also must not claim product equivalence without evidence.
+- Passes the signed-in account's saved country, language and currency preferences into the assistant instructions. Guest locale preferences are passed from the browser.
+- Adds persistent assistant conversation history for signed-in accounts in a new PostgreSQL table, and local browser history for guests. Each account conversation keeps the most recent 30 messages; the Clear control deletes that conversation history.
+- Fixes preference-save confirmation: the assistant only confirms a save/delete after the server accepts it. Guests are told that account sign-in is needed for cross-session saved shopping preferences.
+- Makes API failures visible and uses a clearly labeled local product-analysis fallback when live listings exist. Removes silent AI request failures.
+- Adds a typing indicator and clearer loading/error states while retaining the existing floating chat interface.
+- Existing database records are preserved. The server creates the new assistant_messages table and index automatically on startup. No new package dependencies or environment variables are required.
+
+MODEL NOTE
+----------
+The existing default model ID gpt-6.3-astra is a valid model for the OpenAI Responses API according to the current official API documentation. Keep OPENAI_MODEL unset unless you intentionally want to select another model enabled for the API project.
+
+DEPLOYMENT
+----------
+Keep DATABASE_URL, SERPAPI_API_KEY and OPENAI_API_KEY configured in Render. Keep MELI_ACCESS_TOKEN optional. Do not upload .env or share secret values. The new assistant conversation table is created automatically; no manual SQL or database reset is needed.
+
+VALIDATION SCOPE
+----------------
+Run Node.js syntax checks and ZIP integrity checks before deployment. Live OpenAI, Neon and Google Shopping behavior must still be verified on the deployed Render service with a signed-in test account and real product search.
