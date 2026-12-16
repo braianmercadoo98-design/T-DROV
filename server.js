@@ -25,7 +25,7 @@ function normalizeShopping(item,gl,index){
  const price=Number(item.extracted_price)||0;
  const link=safeHttpUrl(item.link)||safeHttpUrl(item.product_link)||'';
  const image=safeHttpUrl(item.thumbnail)||safeHttpUrl(item.serpapi_thumbnail)||'';
- return {id:`google-shopping-${item.product_id||index}-${gl}`,live:true,source:'Google Shopping',sourceId:item.product_id||'',name:item.title||'Product listing',description:[item.snippet,item.delivery].filter(Boolean).join(' · '),image,price,currency:MARKET_CURRENCY[gl]||'USD',site:gl.toUpperCase(),market:MARKET_NAME[gl]||gl.toUpperCase(),category:'Other',type:`GOOGLE SHOPPING / ${(item.source||'RETAILER').toUpperCase()}`,tag:'LIVE SHOPPING RESULT',seller:item.source||'Retailer',condition:item.second_hand_condition||'Not specified',permalink:link,available:null,markets:[],keywords:'',rating:Number(item.rating)||null,reviews:Number(item.reviews)||null,priceText:item.price||''};
+ return {id:`google-shopping-${item.product_id||index}-${gl}`,live:true,source:'Google Shopping',sourceId:item.product_id||'',name:item.title||'Product listing',description:[item.snippet,item.delivery].filter(Boolean).join(' · '),image,price,currency:MARKET_CURRENCY[gl]||'USD',site:gl.toUpperCase(),market:MARKET_NAME[gl]||gl.toUpperCase(),category:'Other',type:`GOOGLE SHOPPING / ${(item.source||'RETAILER').toUpperCase()}`,tag:'LIVE SHOPPING RESULT',seller:item.source||'Retailer',condition:item.second_hand_condition||'Not specified',permalink:link,available:null,markets:[],keywords:'',rating:Number(item.rating)||null,reviews:Number(item.reviews)||null,priceText:item.price||'',shipping:item.delivery||'',installment:item.installment||'',oldPrice:item.extracted_old_price||item.old_price||null,productId:item.product_id||'',multipleSources:Array.isArray(item.multiple_sources)?item.multiple_sources:[]};
 }
 async function searchGoogleShopping(q,gl){
  if(!SERPAPI_KEY) {const e=new Error('Falta configurar SERPAPI_API_KEY en Render. La búsqueda internacional todavía no está conectada.');e.status=503;throw e;}
@@ -35,7 +35,7 @@ async function searchGoogleShopping(q,gl){
 }
 
 const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http://localhost');
- if(req.method==='GET'&&url.pathname==='/api/health')return send(res,200,{ok:true,service:'T DROV Global Product Search',version:'1.6.0',providers:[{id:'google-shopping',status:SERPAPI_KEY?'configured':'needs_api_key',keyConfigured:Boolean(SERPAPI_KEY)},{id:'mercadolibre',status:TOKEN?'configured':'optional_not_configured',tokenConfigured:Boolean(TOKEN)},{id:'exchange-rates',status:'on_demand'},{id:'ebay',status:'future_integration'},{id:'amazon',status:'future_integration'}]});
+ if(req.method==='GET'&&url.pathname==='/api/health')return send(res,200,{ok:true,service:'T DROV Global Product Search',version:'1.7.0',providers:[{id:'google-shopping',status:SERPAPI_KEY?'configured':'needs_api_key',keyConfigured:Boolean(SERPAPI_KEY)},{id:'mercadolibre',status:TOKEN?'configured':'optional_not_configured',tokenConfigured:Boolean(TOKEN)},{id:'exchange-rates',status:'on_demand'},{id:'ebay',status:'future_integration'},{id:'amazon',status:'future_integration'}]});
  if(req.method==='GET'&&url.pathname==='/api/rates'){
   try{
    if(rateCache.data && Date.now()-rateCache.at < 30*60*1000) return send(res,200,rateCache.data);
