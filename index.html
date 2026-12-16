@@ -1,11 +1,13 @@
 <!doctype html>
-<html lang="en" data-version="3.1.0">
+<html lang="en" data-version="3.2.0">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111b">
 <meta name="description" content="T DROV Corporation — Discover, compare and shop products from around the world with intelligent search.">
 <title>T DROV Corporation — Global Shopping Intelligence</title>
 <meta name="theme-color" content="#07111b">
 <meta name="application-name" content="T DROV Corporation">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website"><meta property="og:title" content="T DROV — Global Shopping Intelligence"><meta property="og:description" content="Discover products, compare international offers and make informed shopping decisions.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
@@ -44,6 +46,13 @@
 <section class="trust-strip"><div><span class="trust-symbol">✳</span><p><b>One search.</b> A world of options.</p></div><div><span class="trust-symbol">◈</span><p><b>Smarter comparisons.</b> Less guesswork.</p></div><div><span class="trust-symbol">◎</span><p><b>Global perspective.</b> Better decisions.</p></div></section>
 <section class="discover section" id="discover">
  <div class="section-heading"><div><div class="eyebrow">01 / THE DISCOVERY ENGINE</div><h2>Worth a closer <em>look.</em></h2><p class="section-desc">Explore standout finds selected to spark your next discovery.</p></div><div class="heading-side"><span class="sample-label"><i></i> DEMO CATALOG</span><span class="mono">CURATED / 2026</span></div></div>
+ <div class="results-command-center" id="resultsCommandCenter" aria-label="Advanced result filters">
+  <div class="results-command-copy"><span class="eyebrow">RESULT INTELLIGENCE</span><strong>Refine your market scan</strong><small>Filter real listings without hiding the source or currency.</small></div>
+  <label>Market<select id="resultMarketFilter"><option value="all">All selected markets</option></select></label>
+  <label>Source<select id="resultSourceFilter"><option value="all">All sources</option><option value="Google Shopping">Google Shopping</option><option value="Mercado Libre">Mercado Libre</option></select></label>
+  <label>Minimum rating<select id="resultRatingFilter"><option value="0">Any rating</option><option value="3">3.0+ stars</option><option value="4">4.0+ stars</option><option value="4.5">4.5+ stars</option></select></label>
+  <button type="button" id="resetResultFilters">Reset filters ↺</button>
+ </div>
  <div class="toolbar"><div class="filter-tabs" id="filterTabs"><button class="filter active" data-filter="All">All finds <span>08</span></button><button class="filter" data-filter="Tech">Tech</button><button class="filter" data-filter="Home">Home</button><button class="filter" data-filter="Style">Style</button><button class="filter" data-filter="Lifestyle">Lifestyle</button></div><button class="sort-btn" id="sortBtn">Featured <span>⌄</span></button></div>
  <div class="product-grid" id="productGrid">
   <article class="product-card featured-card" data-id="p1" data-category="Tech"><div class="product-image img-headphones"><span class="product-tag">EDITOR'S FIND</span><button class="heart" aria-label="Save product">♡</button><img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=85" alt="Wireless headphones" onerror="this.style.display='none'"><div class="image-fallback headphone-art"><div class="headphone-shape"></div></div><span class="image-index">01 / 08</span></div><div class="product-info"><div class="product-meta"><span>TECH / AUDIO</span><span>GLOBAL PICK</span></div><h3>Studio Wireless Headphones</h3><p class="product-note">Immersive sound. Everyday comfort.</p><div class="price-row"><div><small>FROM</small><strong>$189.00</strong></div><span class="price-country">USD · SAMPLE</span></div><button class="compare-link" data-compare="p1">Explore product <b>↗</b></button></div></article>

@@ -29,3 +29,30 @@ NOTES
 - Web research still uses the existing SerpApi key and its existing plan quota.
 - Keep your existing Neon DATABASE_URL and SERPAPI_API_KEY configured in Render.
 - Never share API keys, database URLs or passwords in screenshots or chat.
+
+
+T DROV V22.0 — GLOBAL MARKET CONTROL CENTER
+Version: 3.2.0
+
+NEW IN THIS RELEASE
+- Advanced live-result filters: market, source and minimum published rating.
+- Expanded sorting: most relevant, lowest price, highest price, best rated and A–Z.
+- Result filters operate on the offers already returned; they do not trigger extra provider searches.
+- Improved market scan control panel with responsive layout.
+- Comparison workbench retains currency conversion, estimated landed-cost inputs, model/specification signals, seller and shipping data, and explicit missing-data warnings.
+- Global search now caches identical query/market combinations for 3 minutes to reduce repeated provider calls.
+- Global search has a per-IP temporary request limit to protect provider quota from accidental bursts.
+- Static responses add clickjacking, MIME-sniffing, referrer and permissions headers; HTML revalidates while assets use short caching.
+- Health endpoint reports version 3.2.0 and built-in assistant capabilities.
+- SEO metadata refined for indexability and social previews.
+
+IMPORTANT LIMITATIONS
+- Google Shopping searches still use the existing SERPAPI_API_KEY and its current quota/plan. Selecting more markets increases search usage.
+- Ratings, seller details, shipping, inventory and delivery dates are shown only when supplied by the provider. Missing data is not guessed.
+- Currency rates are indicative reference rates, not bank/card/customs quotes.
+- Price alerts are stored in the account; automatic monitoring/notifications are not yet active.
+- Amazon and eBay are not integrated in this release.
+
+DEPLOYMENT
+Upload the seven project files to the GitHub repository root and commit to main. Render should deploy automatically. Keep DATABASE_URL and SERPAPI_API_KEY configured in Render. Do not upload .env or overwrite private secrets.
+After deployment, check /api/health and confirm version 3.2.0. Test one query across two markets, then filter by market/source/rating, test each sorting mode, compare two or three offers, and verify account login/favorites/history.
