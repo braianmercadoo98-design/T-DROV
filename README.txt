@@ -1,39 +1,42 @@
-T DROV CORPORATION — V11 GLOBAL MARKET INTELLIGENCE
-===================================================
+T DROV CORPORATION — V12 GLOBAL GOOGLE SHOPPING
+================================================
 
-WHAT'S NEW
-- Global Scan searches Mercado Libre across Argentina, Brazil, Mexico, Chile, Colombia, Uruguay, Peru and Ecuador in one request.
-- Partial results are retained when some markets cannot be reached; the API reports which markets failed.
-- Results retain their source market, currency, seller, original listing and price.
-- Currency-normalized USD estimates are used when the exchange-rate service is reachable. Original listed prices remain visible.
-- Comparison workspace adds a transparent delivered-cost planning model. Enter your own shipping estimate in USD and combined import-tax/duty percentage.
-- Existing V7/V8 visual identity, intro, motion, catalog, search and V10 product identity analysis are retained.
+WHAT THIS VERSION ADDS
+- The main search uses Google Shopping through SerpApi by default.
+- Product results are normalized for the existing T DROV product cards and 3-item comparison workspace.
+- Results can include product title, retailer, listed price, market, image, rating/reviews and source link when Google provides them.
+- The market selector cycles United States, Argentina, United Kingdom, Germany, Spain, Brazil, Mexico and Japan. Each query uses the selected Google Shopping market.
+- Mercado Libre remains available as a regional search mode. If MELI_ACCESS_TOKEN is configured, Argentina listings are also appended as a complementary source during Google Shopping searches. It is not required for Google Shopping.
+- The existing V7 intro, visual design, comparison UI, currency conversion and catalog are retained.
 
-START
-1. Install Node.js 20 or newer (Node 26 is fine).
-2. Extract this ZIP into a new folder.
-3. Optional: copy .env.example to .env and configure an authorized MELI_ACCESS_TOKEN if required by your Mercado Libre application/account. Keep tokens private and server-side.
-4. Open CMD in this folder and run: npm start
-5. Visit http://localhost:3000
+REQUIRED SETUP FOR LIVE INTERNATIONAL SEARCH
+1. Create a SerpApi account yourself and obtain an API key from its dashboard. Do not send the key in chat.
+2. In Render, open the T-DROV service -> Environment. Add SERPAPI_API_KEY with the key as its value. Save changes and let Render deploy.
+3. Keep the key private. Do not put it in index.html, script.js, GitHub, screenshots or public messages.
+4. Open https://YOUR-SITE/api/health. The google-shopping provider should show status configured and keyConfigured true.
+5. Search a common product. If the key is absent, /api/global-search returns a clear setup error rather than fake products.
 
-HOW TO USE GLOBAL SCAN
-- Type a product in the main search field.
-- Turn on “Global scan” to query the eight supported markets in parallel.
-- Select listings and compare them in the comparison workspace.
-- Enter your own shipping and import assumptions to see an estimated delivered cost in USD.
-
-IMPORTANT LIMITATIONS
-- Global Scan uses Mercado Libre only. Amazon, eBay and other marketplaces are not connected in this version.
-- Search results depend on provider availability, API access, rate limits and the terms applicable to your account. Some markets may return partial or no results.
-- Exchange rates are indicative and can be unavailable or delayed. The original listing currency/price is retained.
-- The delivered-cost model is a planning calculator only. It does not retrieve official destination-specific customs rates, classify goods, determine eligibility, calculate brokerage, payment fees or guarantee delivery cost. Enter assumptions supplied by a carrier/customs professional and verify current rules before purchase.
-- Product matching remains heuristic, based on visible listing titles/specifications; it is not manufacturer verification.
-- This site does not process purchases or payments. Always review the original listing and seller terms.
+LOCAL START
+- Node.js 20+
+- Extract ZIP, open terminal in T_DROV_CORPORATION_V11, run npm start, open http://localhost:3000
+- For local live searches, set SERPAPI_API_KEY in the environment or copy .env.example to .env and fill the key locally. Never commit .env.
 
 API ROUTES
 GET /api/health
+GET /api/global-search?q=iphone%2016&gl=us
 GET /api/search?q=notebook&site=MLA&limit=24
-GET /api/global-search?q=notebook&limit=8
 GET /api/rates
 
-Node.js built-in modules only; no npm dependencies required.
+IMPORTANT LIMITATIONS
+- This is a Google Shopping integration via SerpApi, not an official Google API. It retrieves the Google Shopping results available for the selected market; it does not index every store or every product worldwide.
+- One global-search request uses one SerpApi Google Shopping search. Changing the market and searching again makes another provider request. Usage is subject to SerpApi plan limits, current pricing, rate limits and terms. Check your SerpApi dashboard before scaling.
+- Google Shopping does not guarantee all product attributes. Some offers may not expose exact retailer URL, image, condition, shipping, stock or currency metadata. When no retailer URL is supplied, the result links to its Google Shopping product page.
+- Currency is inferred from the selected Google market. Prices may be incomplete or localized. Verify the final price, currency, stock, shipping, taxes and seller conditions at the retailer.
+- Product equivalence detection remains heuristic; compare exact model, capacity, generation, region and condition manually.
+- Mercado Libre is optional and still depends on its own API authorization. Amazon and eBay are not directly integrated in this release.
+- This site does not process purchases or payments.
+
+SECURITY
+- SERPAPI_API_KEY and MELI_ACCESS_TOKEN are server-side environment variables. Never expose them in browser code or public repositories.
+- Do not upload a real .env file to GitHub.
+
