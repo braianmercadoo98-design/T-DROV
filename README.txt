@@ -74,3 +74,11 @@ The V16 interface language selector supports Spanish, English and Portuguese. Pr
 SECURITY LIMITATIONS
 -------------------
 This version adds baseline protections but is not a formal security audit. Email verification, password recovery, MFA/passkeys, and email notifications require a verified email delivery provider and are not claimed as active features. Do not launch public paid accounts until privacy, terms, data retention and security review are completed.
+
+
+V17 — GEO-AWARE ACCOUNT EXPERIENCE
+- Corrected signed-in header state: the account trigger displays the signed-in user's first name and returns to the sign-in label after logout.
+- Added server-side IP-country lookup through ipwho.is with a 12-hour in-memory cache and browser locale/time-zone fallback. Country detection is approximate and may be affected by VPNs, mobile carriers, corporate networks or proxy routing.
+- Manual country and currency choices are preserved; automatic detection updates the country/currency only when the user has not explicitly chosen them. Existing V16 auto-detected values are re-evaluated once on upgrade.
+- The geolocation provider receives the visitor IP address to estimate country. No GPS permission or precise device location is requested.
+- API version: 2.1.0.

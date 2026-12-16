@@ -187,3 +187,6 @@ button,input,select{ -webkit-tap-highlight-color:transparent }
 .search-shell{transition:border-color .25s,box-shadow .25s,transform .25s}.search-shell:focus-within{border-color:#d8e2f044;box-shadow:0 0 0 4px #d8e2f00b,0 18px 55px #0005;transform:translateY(-1px)}
 @media(max-width:680px){.locale-panel{right:-4px;top:calc(100% + 9px)}.personal-greeting{font-size:10px;margin-bottom:13px}.account-security-actions{display:grid;grid-template-columns:1fr 1fr}.account-security-actions .signout-btn{font-size:8px;padding:9px 6px}}
 @media(prefers-reduced-motion:reduce){.personal-greeting,.locale-panel{animation:none!important}.product-card,.search-shell,.locale-save{transition:none!important}}
+
+/* V17 account-state polish */
+.account-trigger.is-authenticated{background:#fff;color:#090b0f;border-color:rgba(255,255,255,.5);letter-spacing:.055em}.account-trigger:focus-visible,.region-btn:focus-visible{outline:2px solid #c8d2e2;outline-offset:3px}

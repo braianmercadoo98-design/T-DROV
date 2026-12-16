@@ -52,8 +52,16 @@ async function searchGoogleShopping(q,gl){
  try{const r=await fetch(u,{headers:{Accept:'application/json'},signal:controller.signal});const raw=await r.json().catch(()=>({}));if(!r.ok||raw.error){const e=new Error(raw.error||`Proveedor de búsqueda respondió HTTP ${r.status}.`);e.status=r.status===429?429:502;throw e;}const rows=Array.isArray(raw.shopping_results)?raw.shopping_results:[];return {items:rows.map((x,i)=>normalizeShopping(x,gl,i)).filter(x=>x.name&&x.price>0),searchInformation:raw.search_metadata||{},source:'Google Shopping',market:MARKET_NAME[gl]||gl,live:true};}finally{clearTimeout(timer);}
 }
 
+const geoCache=new Map();
 const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http://localhost');
- if(req.method==='GET'&&url.pathname==='/api/health')return send(res,200,{ok:true,service:'T DROV Global Product Search',version:'2.0.0',database:dbStatus()?'connected':(pool?'initializing':'needs_database_url'),providers:[{id:'google-shopping',status:SERPAPI_KEY?'configured':'needs_api_key',keyConfigured:Boolean(SERPAPI_KEY)},{id:'mercadolibre',status:TOKEN?'configured':'optional_not_configured',tokenConfigured:Boolean(TOKEN)},{id:'exchange-rates',status:'on_demand'},{id:'ebay',status:'future_integration'},{id:'amazon',status:'future_integration'}]});
+ if(req.method==='GET'&&url.pathname==='/api/geo'){
+  const forwarded=String(req.headers['x-forwarded-for']||'').split(',')[0].trim();
+  const ip=forwarded.replace(/^\[|\]$/g,'').split(':').length===2&&forwarded.includes(':')?forwarded.split(':')[0]:forwarded;
+  if(!ip||/^(127\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|::1$|fc|fd)/i.test(ip))return send(res,200,{countryCode:null,source:'browser-fallback'});
+  const cached=geoCache.get(ip);if(cached&&Date.now()-cached.at<12*60*60*1000)return send(res,200,cached.data);
+  try{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3500);let data;try{const r=await fetch(`https://ipwho.is/${encodeURIComponent(ip)}?fields=success,country_code`,{signal:controller.signal,headers:{Accept:'application/json'}});data=await r.json();if(!r.ok||!data.success)throw new Error('Geo lookup unavailable')}finally{clearTimeout(timer)}const result={countryCode:/^[A-Z]{2}$/.test(data.country_code||'')?data.country_code:null,source:'ip-geolocation'};geoCache.set(ip,{at:Date.now(),data:result});if(geoCache.size>2000){for(const [k,v] of geoCache)if(Date.now()-v.at>12*60*60*1000)geoCache.delete(k)}return send(res,200,result)}catch{return send(res,200,{countryCode:null,source:'browser-fallback'})}
+ }
+ if(req.method==='GET'&&url.pathname==='/api/health')return send(res,200,{ok:true,service:'T DROV Global Product Search',version:'2.1.0',database:dbStatus()?'connected':(pool?'initializing':'needs_database_url'),providers:[{id:'google-shopping',status:SERPAPI_KEY?'configured':'needs_api_key',keyConfigured:Boolean(SERPAPI_KEY)},{id:'mercadolibre',status:TOKEN?'configured':'optional_not_configured',tokenConfigured:Boolean(TOKEN)},{id:'exchange-rates',status:'on_demand'},{id:'ebay',status:'future_integration'},{id:'amazon',status:'future_integration'}]});
  if(url.pathname.startsWith('/api/auth/') || url.pathname.startsWith('/api/account/')){
   if(['POST','PUT','DELETE'].includes(req.method)&&!sameOrigin(req))return send(res,403,{error:'Solicitud no permitida.'});
   if(!requireDb(res))return;
