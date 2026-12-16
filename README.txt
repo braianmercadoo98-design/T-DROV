@@ -1,60 +1,58 @@
-T DROV CORPORATION — V14 GLOBAL PRICE INTELLIGENCE
-==================================================
+T DROV CORPORATION — V15 USER ACCOUNTS & PERSONAL DASHBOARD
+============================================================
 
-WHAT THIS VERSION ADDS
-- Multi-market Google Shopping search: select up to four markets for one query. Each selected market is one SerpApi request; partial results are kept if a market fails.
-- Market coverage expanded to 18 supported Google Shopping locales: US, Argentina, UK, Germany, France, Spain, Italy, Brazil, Mexico, Canada, Australia, Japan, India, Netherlands, Sweden, Switzerland, Poland, South Korea and Singapore.
-- Country-aware language and currency normalization for each selected Google Shopping market.
-- Currency conversion uses Frankfurter reference rates, cached server-side for 30 minutes. The response includes the reference date and per-currency dates. Rates are indicative, not card/bank settlement quotes.
-- Comparison workspace can display reference values in a selected currency.
-- Offer details preserve shipping amount and source-reported total when Google supplies them; missing costs remain explicitly unconfirmed.
-- Existing product identity checks, seller/source links, condition and key specification signals remain in place.
-- Original cinematic intro and typographic T DROV mark retained. No logo image asset is required.
+V15 builds on V14 Global Price Intelligence. It keeps the V14 global Google Shopping search, multi-market selection, indicative FX conversion, comparison engine, typographic logo and cinematic intro.
 
-REQUIRED SETUP
-1. Keep the existing SERPAPI_API_KEY in Render exactly as configured. Do not paste it into the frontend or GitHub.
-2. No new API key or paid provider is required for currency reference rates; Frankfurter is queried server-side.
-3. Commit the contents of this release to the existing T-DROV GitHub repository and let Render deploy from main.
-4. Check /api/health for version 1.8.0 and google-shopping status configured.
-5. Test one-market search first. Then open “Compare multiple countries”, select two or more countries (maximum four), and search again.
+NEW IN V15
+----------
+- Account registration and sign-in.
+- Passwords hashed with Node.js scrypt; passwords are never stored in plain text.
+- HttpOnly, Secure, SameSite=Lax session cookie; server-side session hashes and expiry.
+- PostgreSQL persistence for users, sessions, favorites, search history and price targets.
+- Favorites sync across sessions/devices after sign-in.
+- Search history for signed-in users.
+- Price targets can be saved against a product and viewed/deleted in the account dashboard.
+- Account API reports database readiness through /api/health.
 
-LOCAL START
-- Node.js 20+
-- Extract ZIP, open terminal in this folder, run npm start, open http://localhost:3000
-- For local Google Shopping searches, set SERPAPI_API_KEY in your environment or copy .env.example to .env and fill the key locally. Never commit .env.
+IMPORTANT: DATABASE REQUIRED FOR ACCOUNTS
+-----------------------------------------
+The Render web service's local filesystem is not a reliable permanent database. V15 therefore uses PostgreSQL for persistent account data. A PostgreSQL database must be created with a managed provider and its connection URL stored as DATABASE_URL in the Render service environment.
 
-API ROUTES
-GET /api/health
-GET /api/global-search?q=iphone%2016&markets=us,de,ar
-GET /api/global-search?q=iphone%2016&gl=us  (legacy single-market format remains supported)
-GET /api/search?q=notebook&site=MLA&limit=24
-GET /api/rates
+Deployment outline:
+1. Create a PostgreSQL database with a managed PostgreSQL provider (for example, Neon or another PostgreSQL host).
+2. Copy its PostgreSQL connection string. Keep it private; do not paste it into chat or commit it to GitHub.
+3. In Render, open the T-DROV web service > Environment > Add Environment Variable.
+4. Name: DATABASE_URL
+5. Value: the private PostgreSQL connection string supplied by the database provider. Use the provider's pooled connection string if it offers one.
+6. Save changes and redeploy. The server creates the required tables automatically on startup.
+7. Check https://t-drov.onrender.com/api/health. Expected: version 1.9.0 and database "connected".
+8. Open the website, create a test account, sign out, and sign in again. Save a favorite and confirm it remains after signing back in.
 
-SEARCH QUOTA AND COVERAGE
-- One selected market = one Google Shopping request. Four selected markets = up to four requests for one search. Failed markets are reported and successful markets remain visible.
-- The interface limits each scan to four markets to control provider usage. Choose only the countries that matter for the query.
-- Google Shopping coverage varies by country, query, retailer and product. This is not a complete index of every global store or item. The user should review the SerpApi dashboard and plan limits before increasing usage.
-- This integration uses SerpApi's Google Shopping engine. It is not an official Google API. See https://serpapi.com/google-shopping-api.
+Do not change or delete SERPAPI_API_KEY. V15 does not require a new search API key. MELI_ACCESS_TOKEN remains optional.
 
-PRICING AND LANDED-COST SAFETY
-- Original retailer price and currency remain visible. Converted values use reference FX rates and are not guaranteed bank, card, cash or checkout rates.
-- Frankfurter reference rates are published by central banks and other official sources; they may have different observation dates by currency. The API date and source are displayed. See https://frankfurter.dev/.
-- Shipping, taxes, customs, payment fees and delivery eligibility are not guessed. User-entered shipping and duty assumptions are estimates only, not official customs calculations.
-- A source-reported total is shown only when supplied by Google Shopping. It is not necessarily the final delivered price in the buyer's country.
-- Product identity analysis is heuristic, not manufacturer verification. Check exact model, variant, generation, capacity, condition and seller details.
+SECURITY / OPERATIONS
+---------------------
+- Never expose DATABASE_URL, SERPAPI_API_KEY or session cookies.
+- Use HTTPS in production (Render provides HTTPS).
+- The account feature is unavailable until DATABASE_URL is configured; global product search remains independent.
+- Back up the PostgreSQL database periodically using the provider's backup/export options.
+- Use a unique, strong database password and rotate it if exposed.
+- For a production launch, add email verification, password reset, stronger rate limiting, monitoring and a privacy policy before inviting public users.
 
-PROVIDERS / LIMITATIONS
-- Mercado Libre remains optional and depends on its own API authorization. If configured, Argentina listings may be appended when Argentina is included in a multi-market scan.
-- Amazon and eBay are not integrated in this release.
-- This site does not process purchases or payments.
+PRICE ALERT SCOPE
+-----------------
+V15 saves user-defined price targets. It does not yet run scheduled retailer checks or send email/push notifications. The dashboard clearly identifies that automatic monitoring is a future feature. Do not market saved targets as active notifications yet.
 
-SECURITY
-- SERPAPI_API_KEY and MELI_ACCESS_TOKEN stay server-side as environment variables.
-- Never expose credentials in browser code, GitHub, screenshots or public messages.
-- Do not upload a real .env file to GitHub.
+RUNTIME
+-------
+Node.js 20+
+Install: npm install
+Start: npm start
+Health: GET /api/health
 
-V14 ENGINEERING NOTES
-- Concurrent market requests use Promise.allSettled so one provider failure does not discard other markets.
-- Search results are deduplicated without merging offers across different currencies.
-- Currency rates are cached server-side to reduce external calls and latency.
-- Existing V13.1 typographic brand and comparison logic are preserved.
+Environment variables:
+SERPAPI_API_KEY   Required for Google Shopping search
+DATABASE_URL      Required for persistent accounts and dashboard data
+MELI_ACCESS_TOKEN Optional Mercado Libre integration
+
+All product prices, stock, shipping, duties and taxes must be verified with the retailer. Exchange rates are indicative reference values.

@@ -1,12 +1,15 @@
 {
-  "name": "tdrov-corporation-v13",
-  "version": "1.8.0",
+  "name": "tdrov-corporation",
+  "version": "1.9.0",
   "private": true,
-  "description": "Global marketplace discovery, comparison and transparent landed-cost planning",
+  "description": "Global product search, comparison and personal shopping dashboard",
   "scripts": {
     "start": "node server.js"
   },
   "engines": {
     "node": ">=20"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
   }
 }
