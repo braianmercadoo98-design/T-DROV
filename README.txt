@@ -82,3 +82,18 @@ V17 — GEO-AWARE ACCOUNT EXPERIENCE
 - Manual country and currency choices are preserved; automatic detection updates the country/currency only when the user has not explicitly chosen them. Existing V16 auto-detected values are re-evaluated once on upgrade.
 - The geolocation provider receives the visitor IP address to estimate country. No GPS permission or precise device location is requested.
 - API version: 2.1.0.
+
+
+V18 — GLOBAL SHOPPING INTELLIGENCE
+----------------------------------
+- Keeps the V17 global Google Shopping search across up to four selected markets, optional Mercado Libre results for Argentina when its token is configured, exchange-rate estimates, product comparison, accounts, PostgreSQL favorites, history, price targets, preferences, geo detection and sign-out controls.
+- The default global scan selects the detected market plus the United States and United Kingdom (three markets maximum). Users can change the selection; each selected market makes a separate Google Shopping request and consumes provider quota.
+- Adds the T DROV Shopping Assistant below search results. It analyzes the current live listings only: comparable listed prices when reference FX rates are available, seller/market details supplied by the provider, available ratings, and buyer verification checks. It does not invent missing attributes, certify product equivalence, verify sellers, or calculate official import charges.
+- The assistant is a deterministic, browser-side guidance feature; it does not call a generative AI model and requires no new API key or service. This keeps user search data within the existing T DROV flow and avoids an additional paid AI dependency.
+- Assistant guidance refreshes after each successful search and asks the user to run a search before analyzing products. It does not change existing account or database schemas.
+
+V18 VALIDATION NOTES
+--------------------
+- Node.js syntax checks and ZIP integrity should be run before deployment. Live Google Shopping, Neon and external FX behavior must be checked after deployment using /api/health and a real search.
+- The assistant compares listed offers, not guaranteed final checkout costs. Shipping, taxes, payment fees, stock and product authenticity remain subject to retailer confirmation.
+- Global searches use up to three markets by default and up to four by manual selection. More markets increase SerpApi usage.

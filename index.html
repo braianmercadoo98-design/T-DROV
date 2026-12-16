@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="en" data-version="2.0.0">
+<html lang="en" data-version="2.2.0">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08090b">
 <meta name="description" content="T DROV Corporation — Discover, compare and shop products from around the world with intelligent search.">
 <title>T DROV Corporation — Global Shopping Intelligence</title>
+<meta name="application-name" content="T DROV Corporation">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
@@ -57,6 +58,18 @@
   <div class="landed-cost-tools"><div><span class="eyebrow">COST MODEL / YOUR ESTIMATES</span><p>Estimate the delivered cost using your own shipping and import assumptions.</p></div><label>Shipping estimate per offer (USD)<input id="shippingEstimate" type="number" min="0" step="0.01" value="0"></label><label>Import taxes & duties (%)<input id="importRate" type="number" min="0" max="100" step="0.1" value="0"></label><label>Display currency<select id="displayCurrency"><option value="USD">USD · US Dollar</option><option value="ARS">ARS · Argentine Peso</option><option value="EUR">EUR · Euro</option><option value="GBP">GBP · Pound</option><option value="BRL">BRL · Brazilian Real</option><option value="MXN">MXN · Mexican Peso</option><option value="CAD">CAD · Canadian Dollar</option><option value="AUD">AUD · Australian Dollar</option><option value="JPY">JPY · Japanese Yen</option><option value="INR">INR · Indian Rupee</option><option value="CHF">CHF · Swiss Franc</option><option value="SEK">SEK · Swedish Krona</option><option value="PLN">PLN · Polish Zloty</option><option value="KRW">KRW · South Korean Won</option><option value="SGD">SGD · Singapore Dollar</option></select></label></div>
   <div class="comparison-table-wrap" id="comparisonTableWrap" hidden><table class="comparison-table" id="comparisonTable"></table></div>
   <p class="comparison-disclaimer">Currency conversions are indicative estimates using the latest available reference rates. Delivered-cost figures add only the shipping and import percentage entered above; they are planning estimates, not official customs calculations. Actual freight, duties, taxes, payment fees and eligibility depend on destination, product category and current rules. Identity signals are heuristic analysis of listing titles, not manufacturer verification. Always confirm exact model and specifications with the seller.</p>
+ </section>
+ <section class="shopping-assistant" id="shoppingAssistant" aria-labelledby="assistantTitle">
+  <div class="assistant-orb" aria-hidden="true">✳</div>
+  <div class="assistant-main">
+   <div class="eyebrow">T DROV INTELLIGENCE / SHOPPING GUIDE</div>
+   <h3 id="assistantTitle">A smarter way to <em>choose.</em></h3>
+   <p class="assistant-intro">Ask about the offers you found. The assistant uses the current search results and clearly points out information that is missing.</p>
+   <div class="assistant-prompts"><button type="button" data-assistant-prompt="Which offer has the lowest comparable price?">Lowest comparable price</button><button type="button" data-assistant-prompt="Compare the strongest options for me.">Compare top options</button><button type="button" data-assistant-prompt="What should I verify before buying?">What should I verify?</button></div>
+   <form class="assistant-form" id="assistantForm"><input id="assistantQuestion" type="text" maxlength="240" placeholder="Ask about these products…" autocomplete="off"><button type="submit">Ask <span>↗</span></button></form>
+   <div class="assistant-answer" id="assistantAnswer" role="status" aria-live="polite"><span class="assistant-status">READY WHEN YOU ARE</span><p>Run a global product search, then ask T DROV to compare the live offers.</p></div>
+   <p class="assistant-disclaimer">Guidance is generated from retrieved listing data and comparison rules, not an independent product test. Prices, stock, shipping, taxes and seller claims must be confirmed at the retailer.</p>
+  </div>
  </section>
 </section>
 <section class="compare-section section" id="compare"><div class="compare-visual"><div class="compare-orbit orbit-x"></div><div class="compare-orbit orbit-y"></div><div class="compare-center"><span>TD</span><small>INTELLIGENCE</small></div><div class="compare-float float-a">PRICE<br><b>↗</b></div><div class="compare-float float-b">VALUE<br><b>◎</b></div><div class="compare-float float-c">CHOICE<br><b>✳</b></div></div><div class="compare-copy"><div class="eyebrow">02 / BEYOND THE FIRST RESULT</div><h2>Not just the<br>cheapest. The<br><em>right choice.</em></h2><p>Compare more than a price tag. See the details that matter, understand the trade-offs and make your next purchase with clarity.</p><ul><li><span>01</span> Compare offers across markets</li><li><span>02</span> Understand total estimated cost</li><li><span>03</span> Weigh features, value and fit</li></ul><a class="text-cta" href="#discover">Explore the discovery engine <b>↗</b></a></div></section>
