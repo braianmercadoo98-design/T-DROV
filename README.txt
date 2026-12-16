@@ -1,50 +1,60 @@
-T DROV CORPORATION — V13 SMART GLOBAL COMPARISON
-================================================
+T DROV CORPORATION — V14 GLOBAL PRICE INTELLIGENCE
+==================================================
 
 WHAT THIS VERSION ADDS
-- The main search uses Google Shopping through SerpApi by default.
-- Product results are normalized for the existing T DROV product cards and 3-item comparison workspace.
-- Results can include product title, retailer, listed price, market, image, rating/reviews and source link when Google provides them.
-- The market selector cycles United States, Argentina, United Kingdom, Germany, Spain, Brazil, Mexico and Japan. Each query uses the selected Google Shopping market.
-- Mercado Libre remains available as a regional search mode. If MELI_ACCESS_TOKEN is configured, Argentina listings are also appended as a complementary source during Google Shopping searches. It is not required for Google Shopping.
-- The cinematic intro and global Google Shopping search are retained, with a more compact interface and a typographic T brand mark.
+- Multi-market Google Shopping search: select up to four markets for one query. Each selected market is one SerpApi request; partial results are kept if a market fails.
+- Market coverage expanded to 18 supported Google Shopping locales: US, Argentina, UK, Germany, France, Spain, Italy, Brazil, Mexico, Canada, Australia, Japan, India, Netherlands, Sweden, Switzerland, Poland, South Korea and Singapore.
+- Country-aware language and currency normalization for each selected Google Shopping market.
+- Currency conversion uses Frankfurter reference rates, cached server-side for 30 minutes. The response includes the reference date and per-currency dates. Rates are indicative, not card/bank settlement quotes.
+- Comparison workspace can display reference values in a selected currency.
+- Offer details preserve shipping amount and source-reported total when Google supplies them; missing costs remain explicitly unconfirmed.
+- Existing product identity checks, seller/source links, condition and key specification signals remain in place.
+- Original cinematic intro and typographic T DROV mark retained. No logo image asset is required.
 
-REQUIRED SETUP FOR LIVE INTERNATIONAL SEARCH
-1. Create a SerpApi account yourself and obtain an API key from its dashboard. Do not send the key in chat.
-2. In Render, open the T-DROV service -> Environment. Add SERPAPI_API_KEY with the key as its value. Save changes and let Render deploy.
-3. Keep the key private. Do not put it in index.html, script.js, GitHub, screenshots or public messages.
-4. Open https://YOUR-SITE/api/health. The google-shopping provider should show status configured and keyConfigured true.
-5. Search a common product. If the key is absent, /api/global-search returns a clear setup error rather than fake products.
+REQUIRED SETUP
+1. Keep the existing SERPAPI_API_KEY in Render exactly as configured. Do not paste it into the frontend or GitHub.
+2. No new API key or paid provider is required for currency reference rates; Frankfurter is queried server-side.
+3. Commit the contents of this release to the existing T-DROV GitHub repository and let Render deploy from main.
+4. Check /api/health for version 1.8.0 and google-shopping status configured.
+5. Test one-market search first. Then open “Compare multiple countries”, select two or more countries (maximum four), and search again.
 
 LOCAL START
 - Node.js 20+
-- Extract ZIP, open terminal in T_DROV_CORPORATION_V13, run npm start, open http://localhost:3000
-- For local live searches, set SERPAPI_API_KEY in the environment or copy .env.example to .env and fill the key locally. Never commit .env.
+- Extract ZIP, open terminal in this folder, run npm start, open http://localhost:3000
+- For local Google Shopping searches, set SERPAPI_API_KEY in your environment or copy .env.example to .env and fill the key locally. Never commit .env.
 
 API ROUTES
 GET /api/health
-GET /api/global-search?q=iphone%2016&gl=us
+GET /api/global-search?q=iphone%2016&markets=us,de,ar
+GET /api/global-search?q=iphone%2016&gl=us  (legacy single-market format remains supported)
 GET /api/search?q=notebook&site=MLA&limit=24
 GET /api/rates
 
-IMPORTANT LIMITATIONS
-- This is a Google Shopping integration via SerpApi, not an official Google API. It retrieves the Google Shopping results available for the selected market; it does not index every store or every product worldwide.
-- One global-search request uses one SerpApi Google Shopping search. Changing the market and searching again makes another provider request. Usage is subject to SerpApi plan limits, current pricing, rate limits and terms. Check your SerpApi dashboard before scaling.
-- Google Shopping does not guarantee all product attributes. Some offers may not expose exact retailer URL, image, condition, shipping, stock or currency metadata. When no retailer URL is supplied, the result links to its Google Shopping product page.
-- Currency is inferred from the selected Google market. Prices may be incomplete or localized. Verify the final price, currency, stock, shipping, taxes and seller conditions at the retailer.
-- Product identity checks are heuristic signals, not manufacturer verification. Missing data lowers confidence; verify exact model, capacity, generation, region and condition manually.
-- Mercado Libre is optional and still depends on its own API authorization. Amazon and eBay are not directly integrated in this release.
+SEARCH QUOTA AND COVERAGE
+- One selected market = one Google Shopping request. Four selected markets = up to four requests for one search. Failed markets are reported and successful markets remain visible.
+- The interface limits each scan to four markets to control provider usage. Choose only the countries that matter for the query.
+- Google Shopping coverage varies by country, query, retailer and product. This is not a complete index of every global store or item. The user should review the SerpApi dashboard and plan limits before increasing usage.
+- This integration uses SerpApi's Google Shopping engine. It is not an official Google API. See https://serpapi.com/google-shopping-api.
+
+PRICING AND LANDED-COST SAFETY
+- Original retailer price and currency remain visible. Converted values use reference FX rates and are not guaranteed bank, card, cash or checkout rates.
+- Frankfurter reference rates are published by central banks and other official sources; they may have different observation dates by currency. The API date and source are displayed. See https://frankfurter.dev/.
+- Shipping, taxes, customs, payment fees and delivery eligibility are not guessed. User-entered shipping and duty assumptions are estimates only, not official customs calculations.
+- A source-reported total is shown only when supplied by Google Shopping. It is not necessarily the final delivered price in the buyer's country.
+- Product identity analysis is heuristic, not manufacturer verification. Check exact model, variant, generation, capacity, condition and seller details.
+
+PROVIDERS / LIMITATIONS
+- Mercado Libre remains optional and depends on its own API authorization. If configured, Argentina listings may be appended when Argentina is included in a multi-market scan.
+- Amazon and eBay are not integrated in this release.
 - This site does not process purchases or payments.
 
 SECURITY
-- SERPAPI_API_KEY and MELI_ACCESS_TOKEN are server-side environment variables. Never expose them in browser code or public repositories.
+- SERPAPI_API_KEY and MELI_ACCESS_TOKEN stay server-side as environment variables.
+- Never expose credentials in browser code, GitHub, screenshots or public messages.
 - Do not upload a real .env file to GitHub.
 
-
-
-V13 SMART COMPARISON
-- Improved identity checks for model codes, memory, storage, generation, screen, battery, color and condition.
-- Conservative verdicts: T DROV avoids calling offers identical when key data is missing or conflicts.
-- Google Shopping result metadata now preserves shipping, installment and previous-price details when supplied.
-- Brand mark uses a clean typographic T lockup; the previous image logo is no longer referenced in the interface.
-- Existing SERPAPI_API_KEY setting is unchanged.
+V14 ENGINEERING NOTES
+- Concurrent market requests use Promise.allSettled so one provider failure does not discard other markets.
+- Search results are deduplicated without merging offers across different currencies.
+- Currency rates are cached server-side to reduce external calls and latency.
+- Existing V13.1 typographic brand and comparison logic are preserved.

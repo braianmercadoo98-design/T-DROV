@@ -152,3 +152,17 @@ body.intro-active{overflow:hidden}
 .intro-logo-stage .tdrov-mark{position:relative;z-index:1;animation:logoTurn 1.4s cubic-bezier(.2,.7,.2,1) both}
 .visual-core .tdrov-mark{filter:none}
 @media(max-width:680px){.brand .tdrov-mark{width:31px;height:35px}.brand .tdrov-mark .mark-letter{font-size:31px}.brand .tdrov-mark .mark-drov{font-size:5px;margin-top:3px}.tdrov-mark-large{width:108px;height:108px}.tdrov-mark-large .mark-letter{font-size:106px}.tdrov-mark-large .mark-drov{font-size:11px;margin-top:12px}.tdrov-mark-core{width:58px;height:58px}.tdrov-mark-core .mark-letter{font-size:54px}}
+
+/* V14 — international market controls and currency presentation */
+.market-selector{margin-top:13px;border:1px solid rgba(255,255,255,.13);border-radius:12px;background:rgba(255,255,255,.025);padding:0 14px;color:#dce2eb}
+.market-selector summary{cursor:pointer;list-style:none;padding:13px 0;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.market-selector summary::-webkit-details-marker{display:none}
+.market-selector summary span{font-weight:400;letter-spacing:0;text-transform:none;color:#858d9a;margin-left:10px}
+.market-options{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:5px 0 13px}
+.market-options label{display:flex;align-items:center;gap:7px;color:#b9c0ca;font-size:10px;cursor:pointer}
+.market-options input{accent-color:#e8edf5;width:13px;height:13px}
+.market-selector>p{margin:0;padding:0 0 13px;color:#858d9a;font-size:10px;line-height:1.6}
+.landed-cost-tools select{width:100%;min-width:0;background:#11161e;border:1px solid rgba(255,255,255,.2);padding:12px;color:#f1f4f8;font:13px inherit;outline:none}
+.landed-cost-tools select:focus{border-color:#dce5f3}
+@media(max-width:900px){.market-options{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.market-options{grid-template-columns:repeat(2,minmax(0,1fr))}.market-selector summary span{display:block;margin:6px 0 0}.landed-cost-tools{grid-template-columns:1fr 1fr}.landed-cost-tools>label:last-child{grid-column:1/-1}}
