@@ -1,8 +1,8 @@
 {
   "name": "tdrov-corporation",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
-  "description": "Global shopping intelligence with a floating, results-grounded shopping assistant",
+  "description": "Hybrid AI global shopping intelligence with account-synced shopping preferences",
   "scripts": {
     "start": "node server.js"
   },

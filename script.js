@@ -172,7 +172,8 @@ $('#revokeSessionsBtn')?.addEventListener('click',async()=>{if(!confirm('This wi
 (()=>{
  const launcher=$('#tdAiLauncher'),panel=$('#tdAiPanel'),close=$('#tdAiClose'),clear=$('#tdAiClear'),form=$('#assistantForm'),input=$('#assistantQuestion'),messages=$('#tdAiMessages'),quick=$('#tdAiQuick'),unread=$('#tdAiUnread'),context=$('#tdAiContext');
  if(!launcher||!panel||!form||!input||!messages)return;
- let isOpen=false,pendingSearch=false,hasUnread=false;
+ let isOpen=false,pendingSearch=false,hasUnread=false,assistantBusy=false,assistantProfile='';
+ const conversation=[];
  const live=()=>Array.isArray(liveProducts)?liveProducts.filter(p=>p&&p.live&&Number(p.price)>0):[];
  const priceUSD=p=>typeof approximateUSD==='function'?approximateUSD(p):((p.currency||'USD')==='USD'?Number(p.price):null);
  const fmt=p=>{try{return new Intl.NumberFormat(undefined,{style:'currency',currency:p.currency||'USD',maximumFractionDigits:2}).format(Number(p.price))}catch{return `${p.currency||''} ${p.price}`}};
@@ -187,23 +188,41 @@ $('#revokeSessionsBtn')?.addEventListener('click',async()=>{if(!confirm('This wi
   const time=document.createElement('time');time.textContent=stamp();bubble.append(label,p,time);article.append(avatar,bubble);messages.append(article);scrollBottom();
   if(!isOpen&&role==='assistant'){hasUnread=true;unread.hidden=false}
  }
+ function setBusy(value){assistantBusy=Boolean(value);form.querySelector('button[type="submit"]').disabled=assistantBusy;input.disabled=assistantBusy;context.textContent=assistantBusy?'T DROV is thinking…':(currentQuery?`Analyzing live results for: ${currentQuery}`:'Ready to explore the global market')}
+ async function askHybrid(question,items){
+  const history=conversation.slice(-9,-1).map(x=>({role:x.role,content:x.content}));
+  const response=await fetch('/api/assistant/chat',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:question,history,products:items.slice(0,12).map(p=>({name:p.name,price:p.price,currency:p.currency,market:p.market,site:p.site,seller:p.seller,rating:p.rating,reviews:p.reviews,shipping:p.shipping,permalink:p.permalink}))})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'Assistant unavailable');
+  return data.mode==='ai'&&data.reply?data.reply:null;
+ }
+ async function savePreferenceFromMessage(q){
+  if(!accountUser)return false;
+  if(/(olvid[aá]|borr[aá]|elimin[aá]).*(preferencias|perfil|memoria)|((forget|clear|delete).*(preferences|profile|memory))/i.test(q)){assistantProfile='';try{await fetch('/api/account/assistant-profile',{method:'PUT',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({preferences:''})});addMessage('assistant','Listo. Borré las preferencias de compra guardadas en tu cuenta.');return true}catch{return false}}
+  if(!/(record[aá]|remember|mi presupuesto|prefiero|me interesa|me gustan|priorizo)/i.test(q))return false;
+  const next=(assistantProfile?assistantProfile+'\n':'')+q;
+  assistantProfile=next.slice(-1000);
+  try{await fetch('/api/account/assistant-profile',{method:'PUT',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({preferences:assistantProfile})});addMessage('assistant','Perfecto. Guardé esa preferencia en tu cuenta para tenerla en cuenta en próximas conversaciones. Podés pedirme que la cambie o la borre.');return true}catch{return false}
+ }
+ async function loadAssistantProfile(){if(!accountUser){assistantProfile='';return}try{const r=await fetch('/api/account/assistant-profile',{credentials:'same-origin'});if(r.ok){const d=await r.json();assistantProfile=String(d.profile?.preferences||'')}}catch{}}
  function setOpen(value){isOpen=Boolean(value);panel.classList.toggle('is-open',isOpen);panel.setAttribute('aria-hidden',String(!isOpen));launcher.setAttribute('aria-expanded',String(isOpen));launcher.setAttribute('aria-label',isOpen?'Minimizar asistente T DROV':'Abrir asistente inteligente T DROV');if(isOpen){hasUnread=false;unread.hidden=true;setTimeout(()=>input.focus(),180);scrollBottom()}else launcher.focus()}
  launcher.addEventListener('click',()=>setOpen(!isOpen));close.addEventListener('click',()=>setOpen(false));
- clear.addEventListener('click',()=>{messages.innerHTML='';addMessage('assistant','Conversación reiniciada. ¿Qué producto querés encontrar o comparar?');context.textContent='Ready to explore the global market';});
+ clear.addEventListener('click',()=>{messages.innerHTML='';conversation.length=0;addMessage('assistant','Conversación reiniciada. ¿Qué producto querés encontrar o comparar?');context.textContent='Ready to explore the global market';});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen)setOpen(false)});
  function setContext(){context.textContent=currentQuery?`Analyzing live results for: ${currentQuery}`:'Ready to explore the global market'}
- function isProductDiscovery(q){return /^(busca|buscar|buscame|búscame|find|search|look for|quiero comprar|necesito|estoy buscando|i need|i want to buy|show me)\b/i.test(q)||!/(compare|compar|lowest|cheapest|price|precio|barat|before buying|antes de comprar|verify|verificar|rating|valoraci[oó]n|seller|vendedor|resumen|summary)/i.test(q)}
- function respond(question){
-  const q=String(question||'').trim();if(!q)return;
-  addMessage('user',q);
+ function isProductDiscovery(q){const text=String(q||'').trim();if(/^(busca|buscar|buscame|búscame|find|search|look for|quiero comprar|necesito|estoy buscando|i need|i want to buy|show me)\b/i.test(text))return true;if(/^(hola|hello|buenas|buenos días|buenas tardes|qué podés|que podes|qué puedes|what can you do|who are you|quién sos|quien sos|cómo funciona|como funciona|gracias|thanks|ayuda|help)\b/i.test(text))return false;return text.length>=5&&!/(compare|compar|lowest|cheapest|price|precio|barat|before buying|antes de comprar|verify|verificar|rating|valoraci[oó]n|seller|vendedor|resumen|summary|qué podés|que podes|what can you do)/i.test(text)}
+ async function respond(question){
+  const q=String(question||'').trim();if(!q||assistantBusy)return;
+  addMessage('user',q);conversation.push({role:'user',content:q});if(await savePreferenceFromMessage(q))return;
   const items=live();
   if(!items.length){
+   if(!isProductDiscovery(q)){try{setBusy(true);const generalReply=await askHybrid(q,[]);if(generalReply){addMessage('assistant',generalReply);conversation.push({role:'assistant',content:generalReply});setBusy(false);return}}catch{}finally{setBusy(false)}}
    if(isProductDiscovery(q)&&typeof doSearch==='function'){
     pendingSearch=true;addMessage('assistant',`Voy a buscar “${q}” en los mercados seleccionados. Cuando lleguen los resultados, te ayudo a compararlos.`);context.textContent='Searching selected global markets…';
     if($('#searchInput'))$('#searchInput').value=q;doSearch(q);return;
    }
-   addMessage('assistant','Todavía no hay ofertas en vivo para analizar. Decime qué producto buscás y voy a iniciar una búsqueda global, o hacé una búsqueda desde el buscador principal.');return;
+   const friendly=/^(hola|hello|buenas|buenos días|buenas tardes)/i.test(q)?'¡Hola! Puedo ayudarte a encontrar productos, comparar ofertas internacionales, revisar vendedores y valorar qué opción conviene según tus prioridades. Decime qué estás buscando.':'Todavía no hay ofertas en vivo para analizar. Decime qué producto buscás y voy a iniciar una búsqueda global, o hacé una búsqueda desde el buscador principal.';addMessage('assistant',friendly);conversation.push({role:'assistant',content:friendly});return;
   }
+  try{setBusy(true);const aiReply=await askHybrid(q,items);if(aiReply){addMessage('assistant',aiReply);conversation.push({role:'assistant',content:aiReply});if(conversation.length>12)conversation.splice(0,conversation.length-12);setBusy(false);setContext();return}}catch(err){context.textContent='Using product analysis mode'}finally{setBusy(false)}
   const ranked=[...items].sort((a,b)=>{const av=priceUSD(a),bv=priceUSD(b);if(av===null&&bv===null)return 0;if(av===null)return 1;if(bv===null)return -1;return av-bv});
   const best=ranked[0],sameCurrency=items.filter(p=>p.currency===best.currency).sort((a,b)=>Number(a.price)-Number(b.price));
   const rated=items.filter(p=>Number(p.rating)>0).sort((a,b)=>Number(b.rating)-Number(a.rating));
@@ -220,7 +239,7 @@ $('#revokeSessionsBtn')?.addEventListener('click',async()=>{if(!confirm('This wi
    const marketCount=new Set(items.map(p=>p.market||p.site).filter(Boolean)).size;
    answer=`Encontré ${items.length} ofertas en ${marketCount||'los'} mercado(s) para “${currentQuery}”.\n\nMenor precio comparable: ${best.name} — ${fmt(best)}.\n${rated.length?`Mejor valoración informada: ${rated[0].name} (${rated[0].rating}/5).`:'Las publicaciones no incluyen suficientes valoraciones para ordenar por calidad.'}\n\nPuedo comparar las opciones, buscar el menor precio o ayudarte a revisar qué falta antes de comprar.`;
   }
-  addMessage('assistant',answer);setContext();
+  addMessage('assistant',answer);conversation.push({role:'assistant',content:answer});if(conversation.length>12)conversation.splice(0,conversation.length-12);setContext();
  }
  form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;input.value='';respond(q)});
  quick.querySelectorAll('[data-ai-prompt]').forEach(b=>b.addEventListener('click',()=>respond(b.dataset.aiPrompt)));
@@ -228,5 +247,6 @@ $('#revokeSessionsBtn')?.addEventListener('click',async()=>{if(!confirm('This wi
   setContext();if(pendingSearch){pendingSearch=false;const items=live();if(items.length){addMessage('assistant',`Listo. Encontré ${items.length} ofertas reales para “${currentQuery}”. Ya podés pedirme que compare precios, mercados y vendedores.`)}else{addMessage('assistant','La búsqueda terminó, pero no devolvió ofertas para esa consulta. Probá con otro nombre o agregá marca y modelo.')}}
  });
  document.addEventListener('tdrov:search-failed',()=>{if(pendingSearch){pendingSearch=false;context.textContent='Search unavailable';addMessage('assistant','No pude completar esa búsqueda ahora. Revisá la conexión o probá de nuevo desde el buscador principal.')}});
- document.addEventListener('tdrov:user-ready',()=>setContext());
+ document.addEventListener('tdrov:user-ready',()=>{loadAssistantProfile();setContext()});
+ if(typeof accountUser!=='undefined'&&accountUser)loadAssistantProfile();
 })();

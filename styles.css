@@ -221,3 +221,17 @@ html{scroll-behavior:smooth;scroll-padding-top:90px}body{background:radial-gradi
 @media(max-width:680px){.td-ai-dock{right:16px;bottom:16px}.td-ai-launcher{width:63px;height:63px}.td-ai-launcher-core{width:43px;height:43px}.td-ai-panel{right:0;bottom:76px;width:min(390px,calc(100vw - 24px));height:min(610px,calc(100svh - 112px));border-radius:18px}.header{backdrop-filter:blur(18px)}}
 @media(max-width:420px){.td-ai-dock{right:12px;bottom:12px}.td-ai-panel{width:calc(100vw - 24px);height:min(620px,calc(100svh - 100px))}.td-ai-launcher{width:59px;height:59px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.td-ai-launcher-aura,.td-ai-symbol,.td-ai-spark{animation:none!important}.td-ai-panel,.td-ai-launcher,.td-ai-message{transition:none!important;animation:none!important}.product-card,.category-tile,.cta-search{transition:none!important}}
+
+
+/* V20 — refined interaction and accessible premium assistant states */
+.td-ai-panel{transform-origin:bottom right;will-change:transform,opacity;backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%)}
+.td-ai-panel.is-open{animation:tdAiPanelIn .34s cubic-bezier(.2,.8,.2,1) both}
+@keyframes tdAiPanelIn{from{opacity:0;transform:translate3d(0,18px,0) scale(.965)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+.td-ai-launcher{transition:transform .28s cubic-bezier(.2,.8,.2,1),filter .28s ease}
+.td-ai-launcher:hover{transform:translateY(-3px) scale(1.035);filter:brightness(1.12)}
+.td-ai-compose button:disabled{opacity:.45;cursor:wait;transform:none}
+.td-ai-compose input:focus-visible,.td-ai-compose button:focus-visible,.td-ai-head-actions button:focus-visible,.td-ai-quick button:focus-visible{outline:2px solid #c9d6e9;outline-offset:3px}
+.td-ai-message{animation:tdAiMessageIn .24s ease both}
+@keyframes tdAiMessageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:560px){.td-ai-panel{max-height:min(76dvh,680px)}.td-ai-panel.is-open{animation:tdAiPanelMobileIn .3s cubic-bezier(.2,.8,.2,1) both}@keyframes tdAiPanelMobileIn{from{opacity:0;transform:translate3d(0,14px,0) scale(.985)}to{opacity:1;transform:none}}}
+@media(prefers-reduced-motion:reduce){.td-ai-panel.is-open,.td-ai-message,.td-ai-launcher{animation:none!important;transition:none!important}}

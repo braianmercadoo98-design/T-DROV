@@ -107,3 +107,19 @@ V19 — PREMIUM INTERFACE + FLOATING SHOPPING ASSISTANT (2.3.0)
 - Refines the visual system with glass navigation, silver gradients, restrained glow, product-card depth, hover feedback and section motion.
 - Preserves the existing Node server, Neon/PostgreSQL account features, SerpApi integration, favorites, history, price alerts, region/language preferences and comparison logic.
 - No new dependencies or environment variables. Keep DATABASE_URL and SERPAPI_API_KEY configured in Render. Do not upload .env.
+
+
+V20 — HYBRID AI SHOPPING INTELLIGENCE (2.4.0)
+============================================
+- Keeps V19 global shopping search, accounts, favorites, history, alerts, regional settings and floating assistant.
+- Adds a secure server-side OpenAI Responses API integration. The API key is never sent to the browser.
+- Uses real product listings as bounded context; the assistant is instructed not to invent price, shipping, availability or seller facts.
+- If OPENAI_API_KEY is absent or the AI provider is unavailable, the existing deterministic product-analysis assistant remains available.
+- Adds an account-synced shopping preference profile. A signed-in user can tell the assistant “recordá que…”, “prefiero…” or “mi presupuesto…”. These notes are stored with that account and can be changed by adding updated preferences or cleared by asking it to forget the saved shopping preferences.
+- Assistant requests are size-limited, rate-limited, time-limited and sent with store=false.
+
+OPTIONAL AI CONFIGURATION
+-------------------------
+To enable conversational AI, configure OPENAI_API_KEY in Render > T-DROV > Environment. Optionally set OPENAI_MODEL to a model enabled for your API project. Never put the key in index.html, script.js, GitHub or a public .env file. The key is optional: without it, the local product analysis remains active. API usage may incur charges; an adult account owner should review provider terms, billing and spending limits before enabling it.
+
+New database table assistant_profiles is created automatically with CREATE TABLE IF NOT EXISTS. Existing user data is not deleted or reset.
