@@ -126,3 +126,33 @@ V29 — GLOBAL STORE EXPERIENCE (3.9.0)
 - Missing specifications, sizes, colors, ratings or shipping information are not fabricated. Final stock, price, delivery, taxes and terms must be confirmed with the retailer.
 
 Required existing Render environment variables remain unchanged: DATABASE_URL and SERPAPI_API_KEY. MELI_ACCESS_TOKEN remains optional. Never upload .env to GitHub.
+
+
+V30.0 — COMMERCIAL MARKETPLACE & AD INVENTORY (4.0.0)
+------------------------------------------------------
+- FIX CRÍTICO: la ficha de producto ahora crea y muestra el botón principal de compra para cada publicación real, incluso cuando el resultado no incluye un enlace directo.
+- Si la fuente entrega el enlace del anuncio, el botón dice COMPRAR EN LA TIENDA y dirige al vendedor original.
+- Si no hay URL directa, el botón ofrece una búsqueda exacta del producto en Google Shopping o Mercado Libre; se identifica como VER OFERTAS DEL PRODUCTO y no finge ser un checkout.
+- Cuando Google Product devuelve una tienda con URL, el botón principal se actualiza a esa tienda.
+- El CTA queda inmediatamente debajo del precio, visible y destacado también en móvil.
+- Rediseño comercial de la ficha: jerarquía de precio, galería, CTA, ofertas, especificaciones y campaña patrocinada.
+- Pulido visual de tarjetas, cabecera y espacios publicitarios.
+- Publicidad: conserva los espacios top, results y footer; AdSense se carga únicamente cuando el publisher ID y los IDs de bloques están configurados. Si no hay aprobación/configuración, se muestran espacios propios o campañas directas claramente identificadas.
+- La ruta /ads.txt publica el registro del editor cuando ADSENSE_CLIENT_ID es válido.
+- Los anuncios no se camuflan como botones de compra, no se fuerza ningún clic y no se insertan redirecciones engañosas.
+- Version 4.0.0.
+
+PUBLICIDAD REAL — REQUISITOS
+1. AdSense debe aprobar el sitio y el dominio correspondiente antes de mostrar anuncios pagados.
+2. Configurar en Render ADSENSE_CLIENT_ID=ca-pub-... y ADSENSE_SLOT_TOP, ADSENSE_SLOT_RESULTS, ADSENSE_SLOT_FOOTER con IDs reales creados en la cuenta.
+3. No inventar IDs, no hacer clic en anuncios propios ni pedir clics.
+4. Cumplir requisitos de privacidad, consentimiento y divulgación aplicables a cada país.
+5. La cuenta publicitaria, titularidad, contratos y cobros sujetos a mayoría de edad deben ser gestionados por un adulto responsable.
+6. Sin aprobación y bloques válidos, el sitio solo muestra espacios de reserva/campañas propias; no genera ingresos de AdSense.
+
+INSTALACIÓN V30
+- Subir el contenido de la raíz del ZIP al repositorio GitHub T-DROV, rama main.
+- No subir .env y no cambiar DATABASE_URL ni SERPAPI_API_KEY.
+- No hace falta instalar servicios adicionales.
+- Tras el deploy comprobar /api/health (version 4.0.0), abrir un resultado real y verificar que el botón COMPRAR EN LA TIENDA / VER OFERTAS DEL PRODUCTO aparece inmediatamente debajo del precio.
+- Comprobar /api/config para ver el proveedor publicitario detectado.

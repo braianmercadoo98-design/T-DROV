@@ -448,3 +448,29 @@ html[data-theme="light"] .list-products{background:#eaf0f6;border-color:#8a9caf5
 /* V29 verified-offer signals and explicit on-demand refresh */
 .product-tag.deal-tag{background:linear-gradient(110deg,#d8fffa,#9be5d8);color:#06221f;border:1px solid rgba(179,255,243,.8);font-weight:900;box-shadow:0 8px 24px rgba(71,215,190,.18)}
 .verified-deal-line{color:#9be7d7}.results-refresh-btn{border:1px solid rgba(126,225,216,.35);background:rgba(126,225,216,.08);color:#b9f2ed;border-radius:8px;padding:10px 12px;font-size:9px;cursor:pointer;white-space:nowrap}.results-refresh-btn:hover{background:rgba(126,225,216,.16)}.results-refresh-btn:disabled{opacity:.5;cursor:wait}
+
+/* V30 — commercial marketplace polish + visible purchase action + ad inventory */
+.modal-buy-button[hidden]{display:none!important}
+.modal-buy-button{position:relative;z-index:3;min-height:58px;margin:18px 0 22px;padding:18px 22px;border-radius:13px;font-size:13px;letter-spacing:.045em;text-align:center;text-transform:uppercase;background:linear-gradient(105deg,#b8fff3 0%,#7edbd5 48%,#b7b1ff 100%);box-shadow:0 14px 34px rgba(83,215,207,.2),inset 0 1px rgba(255,255,255,.72);color:#06141d}
+.modal-buy-button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.product-modal{border:1px solid rgba(139,221,225,.22);background:linear-gradient(145deg,#101d2a,#0a111c 68%,#111426);box-shadow:0 36px 120px rgba(0,0,0,.62),0 0 0 1px rgba(255,255,255,.035),0 0 70px rgba(63,189,190,.08)}
+.modal-gallery{background:radial-gradient(ellipse at 50% 35%,rgba(96,174,187,.16),transparent 58%),linear-gradient(160deg,#101e2b,#0a111b)}
+.modal-image{border:1px solid rgba(255,255,255,.08);border-radius:16px;background:linear-gradient(145deg,#f7f9fb,#e9eef3)}
+.modal-image img{mix-blend-mode:multiply}
+.modal-content h2{font-size:clamp(25px,3vw,38px);line-height:1.06;letter-spacing:-.055em}
+.modal-price{margin-top:18px;padding:17px 18px;border:1px solid rgba(126,219,213,.2);border-radius:13px;background:linear-gradient(120deg,rgba(22,65,71,.36),rgba(255,255,255,.025))}
+.modal-price strong{font-size:clamp(27px,3vw,36px);letter-spacing:-.055em;color:#f4ffff}
+.offer{border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:12px 13px;background:rgba(255,255,255,.025)}
+.ad-slot{min-height:112px;border:1px solid rgba(142,204,216,.2);background:linear-gradient(110deg,rgba(12,30,43,.96),rgba(15,25,43,.94) 58%,rgba(37,28,57,.84));}
+.ad-slot:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(145,222,220,.035),transparent)}
+.ad-label{z-index:2;padding:5px 8px;border:1px solid rgba(165,204,214,.16);border-radius:4px;background:rgba(4,12,20,.65);letter-spacing:.18em}
+.ad-fallback{max-width:760px}
+.ad-fallback strong{font-size:14px;letter-spacing:-.015em}
+.ad-fallback small{color:#8bded9;font:700 8px 'DM Mono',monospace;letter-spacing:.13em}
+.ad-slot .adsbygoogle{position:relative;z-index:1;min-height:90px}
+.header{backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);border-bottom:1px solid rgba(157,211,220,.12)}
+.cart-nav{border:1px solid rgba(130,224,219,.3);background:linear-gradient(110deg,rgba(29,87,91,.42),rgba(53,47,88,.35));}
+.product-card{border-color:rgba(145,205,216,.16);box-shadow:0 18px 48px rgba(0,0,0,.23),inset 0 1px rgba(255,255,255,.09)}
+.product-card:hover{border-color:rgba(127,227,219,.48);box-shadow:0 28px 70px rgba(0,0,0,.38),0 0 35px rgba(80,207,202,.1)}
+.product-tag{font-weight:800;letter-spacing:.1em}
+@media(max-width:760px){.modal-buy-button{position:sticky;bottom:8px;margin:14px 0;padding:17px;box-shadow:0 10px 36px rgba(0,0,0,.42),0 0 25px rgba(83,215,207,.2)}.ad-slot{margin-inline:12px}}
