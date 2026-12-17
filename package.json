@@ -1,8 +1,8 @@
 {
   "name": "tdrov-corporation",
-  "version": "3.6.0",
+  "version": "3.7.0",
   "private": true,
-  "description": "Global product discovery with smart multi-store cart, price alternatives and transparent sponsored commerce",
+  "description": "Global product discovery with dedicated smart cart, multi-store price comparison and transparent sponsored commerce",
   "scripts": {
     "start": "node server.js"
   },

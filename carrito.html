@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090f16"><meta name="description" content="Tu carrito inteligente de T DROV: organizá productos, compará precios y revisá alternativas.">
+<title>Mi carrito — T DROV</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/cart.css">
+</head>
+<body class="cart-page">
+<header class="cart-header"><a class="brand" href="/"><span class="tdrov-mark" aria-hidden="true"><span class="mark-letter">T</span><span class="mark-drov">DROV</span></span><span>T DROV<small>CORPORATION</small></span></a><div class="cart-header-center"><span class="cart-secure-dot"></span> TU ESPACIO DE COMPRA</div><a class="cart-back-link" href="/">← Seguir explorando</a></header>
+<main class="cart-main">
+ <div class="cart-breadcrumb"><a href="/">Inicio</a><span>/</span><b>Mi carrito</b></div>
+ <section class="cart-title-row"><div><div class="eyebrow">T DROV / SMART COMMERCE</div><h1>Tu selección,<br><em>en un solo lugar.</em></h1><p>Organizá lo que te interesa, compará alternativas y visitá cada tienda para confirmar tu compra.</p></div><div class="cart-title-stat"><strong id="cartItemCount">0</strong><span>UNIDADES</span></div></section>
+ <div class="cart-layout">
+  <section class="cart-products-panel"><div class="cart-panel-head"><div><span class="cart-kicker">TU SELECCIÓN</span><h2>Productos agregados <span id="cartProductCount">(0)</span></h2></div><button id="clearCart" class="cart-clear" hidden>Vaciar carrito</button></div>
+   <div id="cartItems" class="cart-items"></div>
+   <div id="cartEmpty" class="cart-empty-state"><div class="empty-bag">＋</div><h3>Tu carrito está listo para empezar.</h3><p>Cuando encuentres algo interesante, agregalo desde los resultados y aparecerá acá.</p><a href="/" class="cart-primary-link">Explorar productos <span>↗</span></a></div>
+  </section>
+  <aside class="cart-side-column">
+   <section class="cart-total-card"><div class="cart-kicker">RESUMEN DE TU SELECCIÓN</div><h2>Estimación</h2><div id="cartTotals" class="cart-totals"><span>—</span></div><p id="cartTotalNote">Los importes se muestran separados por moneda.</p><div class="cart-total-rule"></div><div class="cart-summary-line"><span>Productos</span><b id="summaryProducts">0</b></div><div class="cart-summary-line"><span>Envío e impuestos</span><b>A confirmar</b></div><div class="cart-summary-foot">T DROV no procesa pagos. Los precios, disponibilidad, envío, impuestos y condiciones finales se confirman en cada tienda.</div></section>
+   <section class="cart-market-card"><span class="cart-kicker">COMPRA CON PERSPECTIVA</span><h3>¿Encontraste un mejor precio?</h3><p>Buscá posibles alternativas para cada artículo. La comparación se limita a la misma moneda y no garantiza que sea el mismo modelo.</p><div class="cart-market-tags"><span>Precio</span><span>Vendedor</span><span>Modelo</span></div></section>
+  </aside>
+ </div>
+ <section class="cart-reassurance"><div><span>01</span><b>Compará antes de decidir</b><p>Revisá distintas ofertas sin mezclar monedas.</p></div><div><span>02</span><b>Visitá la tienda original</b><p>Confirmá stock, envío y condiciones con el vendedor.</p></div><div><span>03</span><b>Elegí con información</b><p>Las alternativas son orientativas; verificá cada detalle.</p></div></section>
+ <div class="cart-bottom-actions"><a href="/">← Volver a descubrir</a><span>PRECIOS DE REFERENCIA · NO INCLUYEN CARGOS FINALES</span></div>
+</main>
+<footer class="cart-footer"><a href="/">T DROV CORPORATION</a><span>GLOBAL DISCOVERY · SMART COMMERCE</span><a href="/privacidad.html">Privacidad</a></footer>
+<script src="/cart.js" defer></script>
+</body></html>

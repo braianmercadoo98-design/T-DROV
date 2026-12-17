@@ -63,3 +63,14 @@ V26.0 — SMART CART & PRICE ALTERNATIVES
 - Alternative matching is a name-based hint only. Verify exact model, variant, condition, shipping, taxes and seller before replacing or buying.
 - Demo/sample products do not pretend to have live retailer links. Sponsored content remains labeled.
 - Cart is stored locally in this browser and is not synced to the account/database.
+
+
+V27.0 — SIGNATURE COMMERCE / DEDICATED CART
+- The cart is now a standalone page at /carrito.html, not a section embedded below the homepage.
+- Header cart shortcut opens the dedicated page; cart count updates from the same browser-local cart.
+- Dedicated responsive marketplace-style layout: product list, quantities, remove, per-currency totals, store links and alternatives.
+- Alternative searches are user-triggered, limited to the selected country and US (maximum two markets), and use the existing SerpApi search quota.
+- Candidate matches are heuristic only. Verify exact model, variant, condition, seller, shipping and taxes.
+- No payment processing or checkout has been added. The cart is browser-local and not synchronized across devices.
+- Homepage sections reordered for a clearer path: discover, categories, compare, approach. Existing account, assistant, search, ads and database configuration are preserved.
+- Version: 3.7.0. Existing Render environment variables remain unchanged.
