@@ -200,3 +200,13 @@ T DROV V34.0 — DISCOVERY ENGINE FIRST
 - Existing search, filters, comparison, accounts, cart, server routes and AdSense setup retained from V33.
 - Curated landing-page product prices remain illustrative; live product results appear after a real search.
 - Added a fourth premium editorial visual for the shopping experience overview.
+
+
+V35.0 — PREMIUM COMMERCIAL REDESIGN
+- Full visual redesign: graphite, deep forest, warm ivory and restrained copper accents.
+- New cinematic intro with orbital depth, animated light sweeps and refined brand lockup.
+- Editorial typography, premium surfaces, redesigned cards, navigation and commerce sections.
+- Scroll reveal fades, subtle FOV hover depth and reduced-motion accessibility support.
+- Added platform principles section focused on source transparency, honest observations and user control.
+- Preserves existing server integrations, database schema, search logic, AdSense loader, ads.txt and prior features.
+- No performance, revenue, investment-return or market-share claims are fabricated.
