@@ -54,3 +54,12 @@ NOTA DE TRANSPARENCIA PUBLICITARIA
 - La tarjeta patrocinada del detalle solo aparece cuando existe una campaña directa válida en SPONSORED_CAMPAIGN_JSON. Sin campaña, no inventa anuncios ni ingresos.
 - Google AdSense requiere aprobación y configuración real; los espacios preparados no garantizan aprobación ni generan ingresos hasta que la cuenta y los bloques estén activos.
 - Los enlaces de afiliados requieren acuerdos/programas activos y enlaces oficiales. Actualmente no hay programas de comisión configurados.
+
+
+V26.0 — SMART CART & PRICE ALTERNATIVES
+- Click a live product image to open its original retailer in a new tab.
+- Add products from search cards to the persistent browser cart; quantities and totals are shown separately by currency.
+- Each cart item can request a cheaper same-currency candidate search on demand. It uses the existing global-search provider/quota; no background polling.
+- Alternative matching is a name-based hint only. Verify exact model, variant, condition, shipping, taxes and seller before replacing or buying.
+- Demo/sample products do not pretend to have live retailer links. Sponsored content remains labeled.
+- Cart is stored locally in this browser and is not synced to the account/database.

@@ -1,8 +1,8 @@
 {
   "name": "tdrov-corporation",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "private": true,
-  "description": "Global shopping platform with launch-ready advertising surfaces, affiliate click measurement, premium foundation and global product comparison",
+  "description": "Global product discovery with smart multi-store cart, price alternatives and transparent sponsored commerce",
   "scripts": {
     "start": "node server.js"
   },
