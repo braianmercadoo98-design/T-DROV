@@ -1,5 +1,5 @@
-T DROV CORPORATION — V25.0 TRANSPARENT SPONSORED COMMERCE
-Version: 3.5.0
+T DROV CORPORATION — V32.0 GLOBAL COMMERCE
+Version: 4.2.0
 
 INCLUYE
 - Conserva todas las funciones de la base V24.
@@ -170,3 +170,23 @@ V31.1 — ADS.TXT FIX
 - /ads.txt uses the configured ADSENSE_CLIENT_ID when present.
 - If that variable is absent, it falls back to the public AdSense publisher ID already supplied for this site.
 - No Render environment variables or database credentials need to be changed for this fix.
+
+
+V32.0 — GLOBAL COMMERCE VISUAL EXPERIENCE
+- Nueva sección Global Commerce integrada en la página principal.
+- Tres piezas visuales originales optimizadas en WebP para inteligencia de mercado, comparación global y analítica comercial.
+- Diseño responsive, animaciones moderadas y adaptación al tema claro/oscuro.
+- Nueva navegación hacia Global Commerce.
+- Sección de transparencia para el programa de afiliados de Mercado Libre.
+- La integración de enlaces afiliados queda pendiente de incorporar los enlaces oficiales generados desde la cuenta del titular. No se inventan links ni se atribuyen ventas/comisiones sin confirmación del programa.
+- Conserva búsqueda, cuentas, carrito, comparador, historial, listas, AdSense y ads.txt de V31.1.
+
+NOTA DE AFILIADOS MERCADO LIBRE
+Para activar enlaces monetizables, proporcionar un ejemplo de enlace de afiliado público generado desde el panel oficial (sin contraseñas, tokens ni datos privados). La titularidad, aceptación de términos y cobros del programa deben ser gestionados por un adulto responsable. Los clics registrados no equivalen a ventas ni garantizan comisiones.
+
+VERIFICACIÓN V32.0
+- Sintaxis Node.js verificada.
+- HTML parseado y comprobada la existencia de la nueva sección y sus tres imágenes.
+- CSS con llaves balanceadas.
+- Conservado ads.txt y script de AdSense de V31.1.
+- No se ha probado el despliegue real de Render, la cuenta de afiliados ni la revisión de AdSense.
