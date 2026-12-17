@@ -1,8 +1,8 @@
 {
   "name": "tdrov-corporation",
-  "version": "4.2.0",
+  "version": "4.3.0",
   "private": true,
-  "description": "Commercial global product discovery marketplace with visible retailer purchase actions and transparent advertising",
+  "description": "International product discovery marketplace with global city search shortcuts and premium storefront",
   "scripts": {
     "start": "node server.js"
   },

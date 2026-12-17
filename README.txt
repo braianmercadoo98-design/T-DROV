@@ -1,5 +1,5 @@
-T DROV CORPORATION — V32.0 GLOBAL COMMERCE
-Version: 4.2.0
+T DROV CORPORATION — V33.0 GLOBAL COMMERCE
+Version: 4.3.0
 
 INCLUYE
 - Conserva todas las funciones de la base V24.
@@ -172,7 +172,7 @@ V31.1 — ADS.TXT FIX
 - No Render environment variables or database credentials need to be changed for this fix.
 
 
-V32.0 — GLOBAL COMMERCE VISUAL EXPERIENCE
+V33.0 — GLOBAL COMMERCE VISUAL EXPERIENCE
 - Nueva sección Global Commerce integrada en la página principal.
 - Tres piezas visuales originales optimizadas en WebP para inteligencia de mercado, comparación global y analítica comercial.
 - Diseño responsive, animaciones moderadas y adaptación al tema claro/oscuro.
@@ -184,7 +184,7 @@ V32.0 — GLOBAL COMMERCE VISUAL EXPERIENCE
 NOTA DE AFILIADOS MERCADO LIBRE
 Para activar enlaces monetizables, proporcionar un ejemplo de enlace de afiliado público generado desde el panel oficial (sin contraseñas, tokens ni datos privados). La titularidad, aceptación de términos y cobros del programa deben ser gestionados por un adulto responsable. Los clics registrados no equivalen a ventas ni garantizan comisiones.
 
-VERIFICACIÓN V32.0
+VERIFICACIÓN V33.0
 - Sintaxis Node.js verificada.
 - HTML parseado y comprobada la existencia de la nueva sección y sus tres imágenes.
 - CSS con llaves balanceadas.
