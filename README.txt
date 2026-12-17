@@ -210,3 +210,13 @@ V35.0 — PREMIUM COMMERCIAL REDESIGN
 - Added platform principles section focused on source transparency, honest observations and user control.
 - Preserves existing server integrations, database schema, search logic, AdSense loader, ads.txt and prior features.
 - No performance, revenue, investment-return or market-share claims are fabricated.
+
+
+V35.1 — PRODUCT VISIBILITY & DETAIL FIX
+- Discovery catalogue moved outside the clipped hero container to restore normal page flow and scrolling.
+- Product cards expanded into a responsive 3/2-column catalogue with larger imagery and clearer actions.
+- Entire product cards open the product detail dialog; keyboard activation is supported.
+- Product detail dialog has a clearer buy CTA and offer selection updates the selected retailer, displayed price and outbound destination.
+- Added an add-selected-offer-to-cart action.
+- Centered the typographic T DROV mark and corrected logo glyph alignment.
+- Added explicit modal stacking, independent scrolling and mobile layout fixes.
