@@ -190,3 +190,13 @@ VERIFICACIÓN V33.0
 - CSS con llaves balanceadas.
 - Conservado ads.txt y script de AdSense de V31.1.
 - No se ha probado el despliegue real de Render, la cuenta de afiliados ni la revisión de AdSense.
+
+
+T DROV V34.0 — DISCOVERY ENGINE FIRST
+- Repositioned the complete 01 / THE DISCOVERY ENGINE directly below the home search module.
+- Compact opening hero so product cards appear much earlier on desktop and mobile.
+- Added three optimized, original visual assets for global discovery, product showcase and market intelligence.
+- Added editorial image cards and refined responsive product-card presentation.
+- Existing search, filters, comparison, accounts, cart, server routes and AdSense setup retained from V33.
+- Curated landing-page product prices remain illustrative; live product results appear after a real search.
+- Added a fourth premium editorial visual for the shopping experience overview.
