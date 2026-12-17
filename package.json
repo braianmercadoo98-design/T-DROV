@@ -1,8 +1,8 @@
 {
   "name": "tdrov-corporation",
-  "version": "3.8.0",
+  "version": "3.9.0",
   "private": true,
-  "description": "Global shopping intelligence with observed price history, international market radar, personal lists, five-way comparison and transparent sponsored commerce",
+  "description": "Global product discovery with marketplace-style product pages, source-backed details, international shopping search and verified deal signals",
   "scripts": {
     "start": "node server.js"
   },

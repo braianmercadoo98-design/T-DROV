@@ -111,3 +111,18 @@ INSTALACIÓN
 5. Hacer Commit changes y esperar el despliegue automático.
 6. Abrir https://t-drov.onrender.com/api/health y confirmar version 3.8.0, database connected y price-history / shopping-lists en observations_enabled / enabled.
 7. Hacer una búsqueda real. Las observaciones empiezan a registrarse desde ese momento; repetí búsquedas en distintos días para acumular puntos de historial.
+
+
+V29 — GLOBAL STORE EXPERIENCE (3.9.0)
+------------------------------------
+- Live product cards open a T DROV product-detail modal instead of sending the visitor away immediately.
+- Google Shopping product details are fetched on demand from SerpApi Google Product using the product_id returned by the shopping search. Available images, product information, features, attributes, variants and store offers are shown when the provider supplies them.
+- Mercado Libre item detail uses the public item and description endpoints; pictures, description, attributes and available variation data are displayed when accessible.
+- Product gallery supports thumbnails; the primary purchase action opens the original retailer listing through /api/outbound. T DROV does not process payment or claim to be the seller.
+- Product detail responses are cached in memory for 30 minutes to reduce repeated provider requests. A detail lookup may consume SerpApi quota on the first uncached request.
+- International market selector expanded. Up to four markets per search remain enforced to control latency and shared SerpApi quota.
+- Deal labels and previous-price display appear only when the source returns a numeric previous price higher than the current listing price. No synthetic discount percentages are generated.
+- Search results remain on-demand. There is no background crawler or continuous all-world inventory feed; listings and prices refresh when users run a search.
+- Missing specifications, sizes, colors, ratings or shipping information are not fabricated. Final stock, price, delivery, taxes and terms must be confirmed with the retailer.
+
+Required existing Render environment variables remain unchanged: DATABASE_URL and SERPAPI_API_KEY. MELI_ACCESS_TOKEN remains optional. Never upload .env to GitHub.
