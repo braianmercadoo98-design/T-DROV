@@ -164,3 +164,9 @@ V31.0 — AdSense verification + selected-offer purchase CTA
 - Create AdSense ad units and configure ADSENSE_SLOT_TOP, ADSENSE_SLOT_RESULTS and ADSENSE_SLOT_FOOTER with their real slot IDs after approval. Do not invent slot IDs.
 - Selecting a Google Shopping store offer inside the product detail updates the displayed price and the main purchase button to that selected store.
 - Health/config version: 4.1.0.
+
+
+V31.1 — ADS.TXT FIX
+- /ads.txt uses the configured ADSENSE_CLIENT_ID when present.
+- If that variable is absent, it falls back to the public AdSense publisher ID already supplied for this site.
+- No Render environment variables or database credentials need to be changed for this fix.
