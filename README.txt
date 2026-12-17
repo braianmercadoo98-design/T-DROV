@@ -156,3 +156,11 @@ INSTALACIÓN V30
 - No hace falta instalar servicios adicionales.
 - Tras el deploy comprobar /api/health (version 4.0.0), abrir un resultado real y verificar que el botón COMPRAR EN LA TIENDA / VER OFERTAS DEL PRODUCTO aparece inmediatamente debajo del precio.
 - Comprobar /api/config para ver el proveedor publicitario detectado.
+
+
+V31.0 — AdSense verification + selected-offer purchase CTA
+- AdSense verification script is included in the HEAD of every HTML page using publisher ca-pub-3731110355258757.
+- Configure ADSENSE_CLIENT_ID=ca-pub-3731110355258757 in Render environment.
+- Create AdSense ad units and configure ADSENSE_SLOT_TOP, ADSENSE_SLOT_RESULTS and ADSENSE_SLOT_FOOTER with their real slot IDs after approval. Do not invent slot IDs.
+- Selecting a Google Shopping store offer inside the product detail updates the displayed price and the main purchase button to that selected store.
+- Health/config version: 4.1.0.
