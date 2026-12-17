@@ -234,3 +234,43 @@ V35.2 STABILITY PATCH
 
 
 V35.3 / package 4.5.3 — Optical alignment correction for the T DROV mark across the header, hero emblem and cinematic intro. Expanded product discovery taxonomy to 12 searchable categories. Category selections launch live provider searches; no sample products are presented as live offers.
+
+
+V35.4 — GLOBAL MARKETPLACE NETWORK & DISCOVERY UPGRADE
+Version: 4.5.4
+
+NUEVO EN ESTA ENTREGA
+- Panel visual de estado para Google Shopping, Mercado Libre, eBay, Amazon y AliExpress. El panel distingue fuentes conectadas, APIs públicas intentables y plataformas que requieren autorización.
+- Mercado Libre se intenta también sin MELI_ACCESS_TOKEN para búsquedas públicas del sitio argentino; algunas operaciones o límites pueden exigir token y permisos. La búsqueda sigue siendo tolerante a fallos.
+- Integración inicial real de eBay Browse API mediante OAuth Client Credentials cuando se configuran EBAY_CLIENT_ID y EBAY_CLIENT_SECRET en el entorno privado de Render. Se ejecuta en paralelo con las fuentes ya existentes y solo en mercados eBay soportados.
+- Normalización de resultados eBay al formato interno de T DROV, conservando vendedor, moneda, país, precio, imagen y enlace original.
+- Endpoint /api/marketplaces para mostrar estado de conectores sin exponer secretos.
+- Cuatro nuevas composiciones visuales locales para accesos rápidos de categorías; no son imágenes de ofertas ni productos reales.
+- Corrección óptica adicional del desplazamiento horizontal de la T en el logo de cabecera, emblema e intro.
+- Mantiene la base V35.3, las cuentas, historial, favoritos, alertas, listas, comparador, carrito, AdSense, páginas informativas y conexión Neon/SerpApi.
+- Mejora de caché del buscador global y estados parciales cuando una fuente no responde.
+
+ESTADO REAL DE LOS CUATRO MERCADOS
+- Mercado Libre: se intenta búsqueda pública; MELI_ACCESS_TOKEN sigue siendo opcional y puede ser necesario para permisos/operaciones adicionales.
+- eBay: Browse API implementada; requiere credenciales de desarrollador aprobadas. Sin ellas, el panel informa que está pendiente y no inventa resultados.
+- Amazon: no se declara conectada. Su Product Advertising / Creators API depende de elegibilidad, aprobación y requisitos del programa. No se agrega un scraper ni un falso conector.
+- AliExpress: no se declara conectado. Open Platform / Affiliate API requiere aplicación aprobada y credenciales oficiales. No se agrega un scraper ni un falso conector.
+- Google Shopping sigue siendo la fuente global principal mediante la variable SerpApi ya existente.
+
+VARIABLES OPCIONALES PARA RENDER (NO SON NECESARIAS PARA EL DEPLOY)
+- EBAY_CLIENT_ID y EBAY_CLIENT_SECRET: solo después de crear y autorizar una aplicación de desarrollador eBay. Nunca ponerlas en GitHub ni en el navegador.
+- Amazon y AliExpress no tienen todavía un adaptador de búsqueda activo en esta versión. No agregar variables inventadas: primero se debe confirmar elegibilidad, acceso y documentación vigente de sus APIs oficiales.
+- No compartir secretos ni subirlos a GitHub. No reemplazar DATABASE_URL ni SERPAPI_API_KEY.
+
+DEPLOY
+1. Extraer el ZIP.
+2. Abrir la carpeta tdrov35 y subir todos sus archivos y carpetas a la raíz del repositorio GitHub, reemplazando los anteriores.
+3. No subir .env. Mantener las variables actuales de Render sin cambios.
+4. Commit changes y esperar el despliegue automático.
+5. Verificar /api/health y /api/marketplaces. El estado real de cada fuente se informa allí y en la nueva sección del inicio.
+
+VALIDACIÓN DE ESTA ENTREGA
+- Node syntax checks: server.js, script.js, v35.js y marketplaces.js.
+- HTML parse check en las páginas principales.
+- ZIP integrity check.
+- No se ha probado todavía contra Render, SerpApi, Neon, eBay, Amazon ni AliExpress en producción. La disponibilidad real depende de los permisos y las variables que ya estén configuradas.

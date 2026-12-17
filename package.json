@@ -1,8 +1,8 @@
 {
   "name": "tdrov-corporation",
-  "version": "4.5.3",
+  "version": "4.5.4",
   "private": true,
-  "description": "T DROV Corporation global commerce intelligence platform \u2014 V35.3 optical logo alignment and expanded product discovery",
+  "description": "T DROV Corporation global commerce intelligence platform \u2014 V35.4 marketplace connectivity, global discovery and premium experience",
   "scripts": {
     "start": "node server.js"
   },
