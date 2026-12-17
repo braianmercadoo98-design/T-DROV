@@ -212,7 +212,7 @@ V35.0 — PREMIUM COMMERCIAL REDESIGN
 - No performance, revenue, investment-return or market-share claims are fabricated.
 
 
-V35.1 — PRODUCT VISIBILITY & DETAIL FIX
+V35.2 — PRODUCT VISIBILITY & DETAIL FIX
 - Discovery catalogue moved outside the clipped hero container to restore normal page flow and scrolling.
 - Product cards expanded into a responsive 3/2-column catalogue with larger imagery and clearer actions.
 - Entire product cards open the product detail dialog; keyboard activation is supported.
@@ -220,3 +220,14 @@ V35.1 — PRODUCT VISIBILITY & DETAIL FIX
 - Added an add-selected-offer-to-cart action.
 - Centered the typographic T DROV mark and corrected logo glyph alignment.
 - Added explicit modal stacking, independent scrolling and mobile layout fixes.
+
+
+V35.2 STABILITY PATCH
+- Explicitly loads the V35 presentation layer.
+- Enforces correct hidden-state behavior and product-grid visibility.
+- Rebuilds product-detail modal viewport layering and independent scrolling.
+- Sorts Google Shopping store offers by numeric price before rendering; offer selection updates the purchase destination and displayed price.
+- Resets stale offer data between product detail sessions.
+- Re-centers the typographic T DROV mark and improves responsive product layout.
+- Price sorting uses exchange-rate normalization only when currency data is available; otherwise it preserves provider order rather than making a false cross-currency cheapest claim.
+- Dynamic product cards receive motion enhancements after live search rerenders.
