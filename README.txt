@@ -74,3 +74,40 @@ V27.0 — SIGNATURE COMMERCE / DEDICATED CART
 - No payment processing or checkout has been added. The cart is browser-local and not synchronized across devices.
 - Homepage sections reordered for a clearer path: discover, categories, compare, approach. Existing account, assistant, search, ads and database configuration are preserved.
 - Version: 3.7.0. Existing Render environment variables remain unchanged.
+
+
+V28.0 — INTELLIGENCE ECOSYSTEM
+Version: 3.8.0
+
+NUEVO EN ESTA ACTUALIZACIÓN
+- Centro de inteligencia de mercado en la página principal: actividad observada en 30 días, anuncios registrados, mercados y fuentes presentes en los datos reales de búsqueda.
+- Historial de precios por anuncio: cada búsqueda global registra observaciones reales en Neon. La misma publicación/precio/moneda/mercado se deduplica por día. La ficha muestra fechas y rango observado; no inventa precios pasados ni promete un historial completo.
+- Radar internacional con estadísticas agregadas de observaciones, no ventas ni cuotas de mercado.
+- Comparador ampliado de hasta cinco productos, manteniendo comparación por moneda, análisis heurístico de identidad y advertencias de verificación.
+- Listas de compras sincronizadas en Neon para cuentas: crear listas y guardar productos desde las tarjetas de resultados. Las listas pertenecen a cada cuenta.
+- Tema claro/oscuro con preferencia guardada en el navegador.
+- Nuevo endpoint de salud identifica disponibilidad de price-history y shopping-lists.
+
+BASE DE DATOS
+- Neon crea automáticamente las tablas price_observations y shopping_lists al iniciar el servidor; no hay que ejecutar SQL manual.
+- El historial comienza a recopilarse desde las búsquedas realizadas después de desplegar V28. No reconstruye el pasado.
+- Para ver estadísticas y guardar listas, DATABASE_URL debe seguir configurado en Render.
+- Las observaciones se guardan para publicaciones reales encontradas en búsquedas globales; la disponibilidad de historial depende de que vuelva a aparecer el mismo ID de anuncio.
+
+LÍMITES IMPORTANTES
+- Las alertas de precio siguen verificándose durante búsquedas posteriores, no hay vigilancia continua, correo ni notificaciones push.
+- El radar muestra actividad de observación de T DROV, no tendencias de ventas ni popularidad universal.
+- La comparación de cinco productos puede requerir desplazamiento horizontal en pantallas pequeñas.
+- Las listas sincronizan su contenido entre dispositivos al iniciar sesión. El carrito V27 sigue siendo local al navegador.
+- La búsqueda y la investigación web siguen usando la cuota existente de SerpApi; seleccionar más mercados consume más cuota.
+- No se añadió una API de IA paga, un proveedor de pagos, checkout, ni servicios externos nuevos.
+- Publicidad patrocinada y anuncios continúan identificados claramente. No se garantiza aprobación ni ingresos publicitarios.
+
+INSTALACIÓN
+1. Extraer el ZIP.
+2. Subir todos los archivos y carpetas de la raíz al repositorio GitHub T-DROV, rama main, reemplazando los anteriores.
+3. NO subir .env. Mantener en Render los valores existentes DATABASE_URL y SERPAPI_API_KEY; MELI_ACCESS_TOKEN continúa siendo opcional.
+4. No hace falta crear variables nuevas ni cambiar el servicio de Render.
+5. Hacer Commit changes y esperar el despliegue automático.
+6. Abrir https://t-drov.onrender.com/api/health y confirmar version 3.8.0, database connected y price-history / shopping-lists en observations_enabled / enabled.
+7. Hacer una búsqueda real. Las observaciones empiezan a registrarse desde ese momento; repetí búsquedas en distintos días para acumular puntos de historial.
