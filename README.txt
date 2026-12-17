@@ -231,3 +231,6 @@ V35.2 STABILITY PATCH
 - Re-centers the typographic T DROV mark and improves responsive product layout.
 - Price sorting uses exchange-rate normalization only when currency data is available; otherwise it preserves provider order rather than making a false cross-currency cheapest claim.
 - Dynamic product cards receive motion enhancements after live search rerenders.
+
+
+V35.3 / package 4.5.3 — Optical alignment correction for the T DROV mark across the header, hero emblem and cinematic intro. Expanded product discovery taxonomy to 12 searchable categories. Category selections launch live provider searches; no sample products are presented as live offers.

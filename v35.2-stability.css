@@ -50,3 +50,16 @@ html.modal-open,body.modal-open{overflow:hidden!important}
 @media(max-width:760px){.discover{padding:36px 15px 64px}.discover .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.discover .product-image{height:clamp(160px,36vw,260px)}.discover .product-info{padding:13px 11px}.discover .product-info h3{font-size:12px;min-height:0}.discover .product-note{font-size:9px;min-height:0}.discover .product-actions{gap:6px}.discover .product-actions button{font-size:9px;padding:8px 7px}#productModal{align-items:flex-start;padding:8px}#productModal .product-modal{display:flex;flex-direction:column;width:100%;max-height:calc(100dvh - 16px);border-radius:14px}#productModal .modal-gallery{position:relative;top:auto;border-bottom:1px solid rgba(255,255,255,.1)}#productModal .modal-image{height:230px;min-height:210px}#productModal .modal-content{padding:22px 16px 20px}#productModal .modal-close{position:sticky;top:8px;margin:8px 8px -44px 0}}
 @media(max-width:390px){.discover .product-grid{gap:8px}.discover .product-image{height:150px}.discover .product-info{padding:10px 8px}.discover .product-actions button{font-size:8px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* V35.3 — optical wordmark alignment and expanded live-search taxonomy */
+.tdrov-mark .mark-letter{position:relative;left:-2px!important}
+.tdrov-mark-large .mark-letter{left:-3px!important}
+.tdrov-mark-core .mark-letter{left:-2px!important}
+.category-grid-expanded{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.category-grid-expanded .category-tile{min-height:230px;height:auto;padding:22px 20px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;text-align:left}
+.category-grid-expanded .category-tile .cat-art{top:30px;right:24px;font-size:clamp(52px,5vw,76px);opacity:.82}
+.category-grid-expanded .category-tile .cat-name{z-index:1;font-size:clamp(16px,1.45vw,21px)}
+.category-grid-expanded .category-tile .cat-sub{z-index:1;max-width:90%;font-size:10px}
+.category-grid-expanded .category-tile .cat-no{z-index:1;font-size:8px}
+@media(max-width:1000px){.category-grid-expanded{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){.category-grid-expanded{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.category-grid-expanded .category-tile{min-height:178px;padding:14px 12px}.category-grid-expanded .category-tile .cat-art{top:24px;right:13px;font-size:52px}.category-grid-expanded .category-tile .cat-name{font-size:14px}.category-grid-expanded .category-tile .cat-sub{font-size:8px;line-height:1.45}}
